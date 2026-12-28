@@ -23,7 +23,7 @@ jobs:
           cat > AndroidManifest.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-              package="com.cay.tiklayici" android:versionCode="2" android:versionName="2.0">
+              package="com.cay.tiklayici" android:versionCode="3" android:versionName="3.0">
               <uses-permission android:name="android.permission.VIBRATE" />
               <application android:label="Çay Tıklayıcı" android:icon="@drawable/ikon"
                   android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
@@ -70,89 +70,211 @@ jobs:
               <path android:fillColor="#C8E6C9" android:pathData="M24,8C36,18 36,32 24,40C12,32 12,18 24,8z" />
           </vector>
           EOF
-          cat > src/com/cay/tiklayici/MainActivity.java <<'EOF'
+          cat > src/com/cay/tiklayici/Ayar.java <<'EOF'
           package com.cay.tiklayici;
 
-          import android.app.Activity;
-          import android.content.Intent;
+          import android.content.Context;
+          import android.content.SharedPreferences;
           import android.graphics.Color;
+          import android.graphics.Typeface;
           import android.graphics.drawable.GradientDrawable;
-          import android.os.Bundle;
-          import android.provider.Settings;
           import android.view.Gravity;
+          import android.view.View;
           import android.widget.LinearLayout;
-          import android.widget.ScrollView;
           import android.widget.TextView;
-          import android.widget.Toast;
 
-          public class MainActivity extends Activity {
-              private TextView durum;
-              private LinearLayout l;
+          public class Ayar {
+              static final String[] MOD = {"Tek nokta", "Çok nokta", "Kaydırma", "Aynı anda", "Uzun basma"};
+              static final String[] ACIKLAMA = {
+                      "Tek bir yere sürekli dokunur",
+                      "Noktalara sırayla dokunur",
+                      "Parmak gibi 1'den sona kadar çizer",
+                      "Bütün noktalara birden dokunur",
+                      "Her noktaya sırayla basılı tutar"};
+              static final String[] TEMA = {"Çay", "Gün batımı", "Deniz", "Lavanta", "Gece"};
+              static final int[][] RENK = {
+                      {0xFF0F5132, 0xFF5DBB4B}, {0xFFD7263D, 0xFFFF9F1C}, {0xFF1D3FBB, 0xFF22C1DC},
+                      {0xFF6A1B9A, 0xFFEC6EAD}, {0xFF141E30, 0xFFB8892B}};
+              static final int[] HIZ = {100, 200, 300, 500, 1000, 2000, 3000, 5000};
+              static final int[] CIZIM = {150, 300, 500, 800, 1200};
+              static final int[] SINIR = {0, 50, 100, 250, 500, 1000};
 
-              private int dp(int x) {
-                  return (int) (x * getResources().getDisplayMetrics().density);
+              static SharedPreferences sp(Context c) {
+                  return c.getSharedPreferences("cay", 0);
               }
 
-              private TextView yazi(String s, int boy, int renk, int zemin, int ust) {
-                  TextView t = new TextView(this);
+              static int al(Context c, String ad, int yoksa) {
+                  return sp(c).getInt(ad, yoksa);
+              }
+
+              static void yaz(Context c, String ad, int deger) {
+                  sp(c).edit().putInt(ad, deger).apply();
+              }
+
+              static int mod(Context c) { return al(c, "mod", 1); }
+              static int hiz(Context c) { return HIZ[al(c, "hiz", 3)]; }
+              static int cizim(Context c) { return CIZIM[al(c, "cizim", 1)]; }
+              static int sinir(Context c) { return SINIR[al(c, "sinir", 0)]; }
+              static boolean titre(Context c) { return al(c, "titre", 1) == 1; }
+              static int[] renk(Context c) { return RENK[al(c, "tema", 0)]; }
+
+              static String[] kayitlar(Context c) {
+                  String s = sp(c).getString("kayit", "");
+                  return s.isEmpty() ? new String[0] : s.split("\n");
+              }
+
+              static void kayitEkle(Context c, String k) {
+                  String s = sp(c).getString("kayit", "");
+                  sp(c).edit().putString("kayit", s.isEmpty() ? k : s + "\n" + k).apply();
+              }
+
+              static void kayitSil(Context c, int sira) {
+                  String[] k = kayitlar(c);
+                  StringBuilder b = new StringBuilder();
+                  for (int i = 0; i < k.length; i++) {
+                      if (i == sira) continue;
+                      if (b.length() > 0) b.append("\n");
+                      b.append(k[i]);
+                  }
+                  sp(c).edit().putString("kayit", b.toString()).apply();
+              }
+
+              static int dp(Context c, float x) {
+                  return (int) (x * c.getResources().getDisplayMetrics().density);
+              }
+
+              static GradientDrawable zemin(Context c, int renk, int kose) {
+                  GradientDrawable g = new GradientDrawable();
+                  g.setColor(renk);
+                  g.setCornerRadius(dp(c, kose));
+                  return g;
+              }
+
+              static GradientDrawable gecis(Context c, int[] renk, int kose) {
+                  GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, renk);
+                  g.setCornerRadius(dp(c, kose));
+                  return g;
+              }
+
+              static TextView yazi(Context c, String s, int boy, int renk, boolean kalin) {
+                  TextView t = new TextView(c);
                   t.setText(s);
                   t.setTextSize(boy);
                   t.setTextColor(renk);
-                  t.setGravity(Gravity.CENTER);
-                  if (zemin != 0) {
-                      GradientDrawable g = new GradientDrawable();
-                      g.setColor(zemin);
-                      g.setCornerRadius(dp(20));
-                      t.setBackground(g);
-                      t.setPadding(dp(20), dp(18), dp(20), dp(18));
-                  }
-                  LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
-                          LinearLayout.LayoutParams.MATCH_PARENT,
-                          LinearLayout.LayoutParams.WRAP_CONTENT);
-                  p.topMargin = dp(ust);
-                  l.addView(t, p);
+                  if (kalin) t.setTypeface(Typeface.DEFAULT_BOLD);
                   return t;
               }
 
-              @Override
-              protected void onCreate(Bundle b) {
-                  super.onCreate(b);
-                  getWindow().setStatusBarColor(0xFF0F3D1E);
-                  l = new LinearLayout(this);
-                  l.setOrientation(LinearLayout.VERTICAL);
-                  l.setGravity(Gravity.CENTER);
-                  l.setPadding(dp(24), dp(32), dp(24), dp(32));
+              static void ayarSatirlari(Context c, LinearLayout l, Runnable sonra) {
+                  satir(c, l, "Bekleme", hiz(c) / 1000f + " sn", "hiz", 3, HIZ.length, sonra);
+                  satir(c, l, "Kaydırma süresi", cizim(c) / 1000f + " sn", "cizim", 1, CIZIM.length, sonra);
+                  satir(c, l, "Kaç turda dursun", sinir(c) == 0 ? "Sınırsız" : sinir(c) + "", "sinir", 0,
+                          SINIR.length, sonra);
+                  satir(c, l, "Titreşim", titre(c) ? "Açık" : "Kapalı", "titre", 1, 2, sonra);
+              }
 
-                  yazi("🍃", 64, Color.WHITE, 0, 0);
-                  yazi("Çay Tıklayıcı", 32, Color.WHITE, 0, 4);
-                  durum = yazi("", 16, Color.WHITE, 0x33FFFFFF, 20);
-                  yazi("1. İzni aç", 20, 0xFF1B5E20, 0xFFDCEDC8, 24).setOnClickListener(v ->
-                          startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
-                  yazi("2. Paneli göster", 20, 0xFF3E2723, 0xFFFFD54F, 12).setOnClickListener(v -> {
-                      if (TikServisi.servis == null) {
-                          Toast.makeText(this, "Önce izni aç", Toast.LENGTH_LONG).show();
-                      } else {
-                          TikServisi.servis.goster();
-                      }
+              private static void satir(Context c, LinearLayout l, String ad, String deger, String anahtar,
+                      int yoksa, int adet, Runnable sonra) {
+                  LinearLayout s = new LinearLayout(c);
+                  s.setGravity(Gravity.CENTER_VERTICAL);
+                  s.addView(yazi(c, ad, 15, 0xFF263238, false), new LinearLayout.LayoutParams(0, -2, 1));
+                  dugme(c, s, "−", anahtar, yoksa, -1, adet, sonra);
+                  TextView d = yazi(c, deger, 15, 0xFF263238, true);
+                  d.setGravity(Gravity.CENTER);
+                  s.addView(d, new LinearLayout.LayoutParams(dp(c, 76), -2));
+                  dugme(c, s, "+", anahtar, yoksa, 1, adet, sonra);
+                  l.addView(s, new LinearLayout.LayoutParams(-1, dp(c, 52)));
+              }
+
+              private static void dugme(Context c, LinearLayout s, String yazi, String anahtar, int yoksa,
+                      int yon, int adet, Runnable sonra) {
+                  TextView b = yazi(c, yazi, 20, Color.WHITE, true);
+                  b.setGravity(Gravity.CENTER);
+                  b.setBackground(gecis(c, renk(c), 12));
+                  b.setOnClickListener((View v) -> {
+                      int y = al(c, anahtar, yoksa) + yon;
+                      yaz(c, anahtar, Math.max(0, Math.min(adet - 1, y)));
+                      sonra.run();
                   });
-                  yazi("Oyuna geç, yaprakları çayların üstüne diz, Başlat'a bas.\n\n"
-                          + "Dokun: her yaprağa sırayla basar.\n"
-                          + "Kaydır: 1'den sona kadar parmak gibi çizer.\n\n"
-                          + "Durdurmak için Durdur'a ya da ses kısma tuşuna bas.",
-                          16, 0xFFE8F5E9, 0x22FFFFFF, 24);
+                  s.addView(b, new LinearLayout.LayoutParams(dp(c, 40), dp(c, 40)));
+              }
+          }
+          EOF
+          cat > src/com/cay/tiklayici/Ikon.java <<'EOF'
+          package com.cay.tiklayici;
 
-                  ScrollView s = new ScrollView(this);
-                  s.setFillViewport(true);
-                  s.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                          new int[]{0xFF0F3D1E, 0xFF2E7D32, 0xFF66A03A}));
-                  s.addView(l);
-                  setContentView(s);
+          import android.content.Context;
+          import android.graphics.Canvas;
+          import android.graphics.Paint;
+          import android.graphics.Path;
+          import android.view.View;
+
+          public class Ikon extends View {
+              static final int OYNAT = 0, DUR = 1, ARTI = 2, EKSI = 3, KAYDET = 4, GOZ = 5, AYAR = 6, KAPAT = 7;
+              private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+              private int tur, renk;
+
+              Ikon(Context c, int tur, int renk) {
+                  super(c);
+                  degis(tur, renk);
+              }
+
+              void degis(int tur, int renk) {
+                  this.tur = tur;
+                  this.renk = renk;
+                  invalidate();
               }
 
               @Override
-              protected void onResume() {
-                  super.onResume();
-                  durum.setText(TikServisi.servis != null ? "✓ İzin açık, hazır" : "İzin kapalı");
+              protected void onDraw(Canvas c) {
+                  c.save();
+                  c.scale(getWidth() / 24f, getHeight() / 24f);
+                  p.setColor(renk);
+                  p.setStrokeWidth(2.4f);
+                  p.setStrokeCap(Paint.Cap.ROUND);
+                  p.setStyle(Paint.Style.FILL);
+                  Path y = new Path();
+                  if (tur == OYNAT) {
+                      y.moveTo(7.5f, 5);
+                      y.lineTo(19, 12);
+                      y.lineTo(7.5f, 19);
+                      y.close();
+                      c.drawPath(y, p);
+                  } else if (tur == DUR) {
+                      c.drawRoundRect(6, 6, 18, 18, 3, 3, p);
+                  } else if (tur == ARTI || tur == EKSI) {
+                      c.drawLine(6, 12, 18, 12, p);
+                      if (tur == ARTI) c.drawLine(12, 6, 12, 18, p);
+                  } else if (tur == KAPAT) {
+                      c.drawLine(7, 7, 17, 17, p);
+                      c.drawLine(17, 7, 7, 17, p);
+                  } else if (tur == KAYDET) {
+                      y.moveTo(7, 5);
+                      y.lineTo(17, 5);
+                      y.lineTo(17, 19);
+                      y.lineTo(12, 15);
+                      y.lineTo(7, 19);
+                      y.close();
+                      c.drawPath(y, p);
+                  } else if (tur == GOZ) {
+                      p.setStyle(Paint.Style.STROKE);
+                      p.setStrokeWidth(2);
+                      y.moveTo(3.5f, 12);
+                      y.quadTo(12, 3, 20.5f, 12);
+                      y.quadTo(12, 21, 3.5f, 12);
+                      c.drawPath(y, p);
+                      p.setStyle(Paint.Style.FILL);
+                      c.drawCircle(12, 12, 2.8f, p);
+                  } else {
+                      for (int i = 0; i < 8; i++) {
+                          c.drawLine(12, 4.2f, 12, 7, p);
+                          c.rotate(45, 12, 12);
+                      }
+                      p.setStyle(Paint.Style.STROKE);
+                      p.setStrokeWidth(2.6f);
+                      c.drawCircle(12, 12, 4.6f, p);
+                  }
+                  c.restore();
               }
           }
           EOF
@@ -161,7 +283,6 @@ jobs:
 
           import android.content.Context;
           import android.graphics.Canvas;
-          import android.graphics.DashPathEffect;
           import android.graphics.Paint;
           import android.graphics.Path;
           import android.graphics.PathMeasure;
@@ -185,20 +306,23 @@ jobs:
               private float[][] nokta;
               private float[] mesafe;
               private long bas;
-              private int sure, sonraki;
+              private int sure, sonraki, renk;
 
               Efekt(Context c, Runnable temas) {
                   super(c);
                   this.temas = temas;
                   d = getResources().getDisplayMetrics().density;
                   cizgi.setStyle(Paint.Style.STROKE);
-                  cizgi.setStrokeWidth(3 * d);
-                  cizgi.setColor(0xCCDCEDC8);
-                  cizgi.setPathEffect(new DashPathEffect(new float[]{10 * d, 8 * d}, 0));
+                  cizgi.setStrokeWidth(16 * d);
+                  cizgi.setStrokeCap(Paint.Cap.ROUND);
+                  cizgi.setStrokeJoin(Paint.Join.ROUND);
               }
 
-              void rotaGoster(Path p) {
+              void rotaGoster(Path p, int r) {
                   rota = p;
+                  renk = r;
+                  cizgi.setColor(r);
+                  cizgi.setAlpha(110);
                   invalidate();
               }
 
@@ -251,8 +375,8 @@ jobs:
                           float m = gidilen - i * 6 * d;
                           if (m < 0 || !olcu.getPosTan(m, konum, null)) continue;
                           float guc = 1f - i / 21f;
-                          boya.setColor(0xFFFFEB3B);
-                          boya.setAlpha((int) (150 * guc));
+                          boya.setColor(renk);
+                          boya.setAlpha((int) (200 * guc));
                           c.drawCircle(konum[0], konum[1], (4 + 12 * guc) * d, boya);
                       }
                       if (olcu.getPosTan(gidilen, konum, null)) {
@@ -273,8 +397,8 @@ jobs:
                       }
                       t = Math.max(0f, t);
                       float[] n = dalgalar.get(i);
-                      boya.setColor(0xFFC6FF00);
-                      boya.setAlpha((int) (130 * (1 - t)));
+                      boya.setColor(renk);
+                      boya.setAlpha((int) (170 * (1 - t)));
                       c.drawCircle(n[0], n[1], (18 + 38 * t) * d, boya);
                       boya.setColor(0xFFFFFFFF);
                       boya.setAlpha((int) (200 * (1 - t)));
@@ -285,180 +409,49 @@ jobs:
               }
           }
           EOF
-          cat > src/com/cay/tiklayici/TikServisi.java <<'EOF'
+          cat > src/com/cay/tiklayici/MainActivity.java <<'EOF'
           package com.cay.tiklayici;
 
-          import android.accessibilityservice.AccessibilityService;
-          import android.accessibilityservice.GestureDescription;
-          import android.content.Context;
+          import android.app.Activity;
+          import android.content.Intent;
           import android.graphics.Color;
-          import android.graphics.Path;
-          import android.graphics.PixelFormat;
           import android.graphics.drawable.GradientDrawable;
-          import android.os.Handler;
-          import android.os.Looper;
-          import android.os.PowerManager;
-          import android.os.Vibrator;
+          import android.os.Bundle;
+          import android.provider.Settings;
           import android.view.Gravity;
-          import android.view.KeyEvent;
-          import android.view.MotionEvent;
           import android.view.View;
-          import android.view.WindowManager;
-          import android.view.accessibility.AccessibilityEvent;
+          import android.view.animation.Animation;
+          import android.view.animation.ScaleAnimation;
+          import android.widget.FrameLayout;
           import android.widget.LinearLayout;
+          import android.widget.ScrollView;
           import android.widget.TextView;
           import android.widget.Toast;
-          import java.util.ArrayList;
-          import java.util.List;
 
-          public class TikServisi extends AccessibilityService {
-              static TikServisi servis;
-              private static final int[] HIZLAR = {100, 200, 300, 500, 1000, 2000, 3000, 5000};
-              private static final int EN_COK_NOKTA = 10;
-              private static final int CIZGI_SURESI = 300;
+          public class MainActivity extends Activity {
+              private ScrollView kaydirma;
+              private LinearLayout l;
 
-              private final Handler el = new Handler(Looper.getMainLooper());
-              private final List<TextView> noktalar = new ArrayList<>();
-              private WindowManager wm;
-              private LinearLayout panel, satir;
-              private TextView baslat, hizYazi, mod, titre, sayac;
-              private Efekt efekt;
-              private int sayi = 0;
-              private boolean titresim = true;
-              private int hiz = 3;
-              private int sira = 0;
-              private boolean calisiyor = false;
-              private boolean kaydir = false;
-
-              private final Runnable tik = new Runnable() {
-                  @Override
-                  public void run() {
-                      if (!calisiyor) return;
-                      PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-                      if (noktalar.isEmpty() || !pm.isInteractive()) {
-                          durdur();
-                          return;
-                      }
-                      Path yol;
-                      int sure = 40;
-                      if (kaydir) {
-                          float[][] n = new float[noktalar.size()][];
-                          for (int i = 0; i < n.length; i++) n[i] = orta(noktalar.get(i));
-                          yol = rota();
-                          sure = CIZGI_SURESI * (n.length - 1);
-                          efekt.kaydir(yol, n, sure);
-                      } else {
-                          sira = sira % noktalar.size();
-                          float[] o = orta(noktalar.get(sira++));
-                          yol = new Path();
-                          yol.moveTo(o[0], o[1]);
-                          efekt.dokun(o[0], o[1]);
-                      }
-                      sayi++;
-                      sayacYaz();
-                      dispatchGesture(new GestureDescription.Builder()
-                              .addStroke(new GestureDescription.StrokeDescription(yol, 0, sure))
-                              .build(), null, null);
-                      el.postDelayed(this, kaydir ? sure + HIZLAR[hiz] : HIZLAR[hiz]);
-                  }
-              };
+              private int dp(float x) { return Ayar.dp(this, x); }
 
               @Override
-              protected void onServiceConnected() {
-                  servis = this;
-                  wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+              protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  kaydirma = new ScrollView(this);
+                  kaydirma.setBackgroundColor(0xFFF1F4F2);
+                  setContentView(kaydirma);
               }
 
               @Override
-              public void onAccessibilityEvent(AccessibilityEvent e) { }
-
-              @Override
-              public void onInterrupt() { durdur(); }
-
-              @Override
-              public void onDestroy() {
-                  gizle();
-                  servis = null;
-                  super.onDestroy();
+              protected void onResume() {
+                  super.onResume();
+                  ciz();
               }
 
-              @Override
-              protected boolean onKeyEvent(KeyEvent e) {
-                  if (calisiyor && e.getKeyCode() == KeyEvent.KEYCODE_VOLUME_DOWN
-                          && e.getAction() == KeyEvent.ACTION_DOWN) {
-                      durdur();
-                      return true;
-                  }
-                  return false;
+              private void degisti() {
+                  if (TikServisi.servis != null) TikServisi.servis.yenile();
+                  ciz();
               }
 
-              private float[] orta(View n) {
-                  int[] yer = new int[2];
-                  n.getLocationOnScreen(yer);
-                  return new float[]{Math.max(0, yer[0] + n.getWidth() / 2f),
-                          Math.max(0, yer[1] + n.getHeight() / 2f)};
-              }
-
-              private Path rota() {
-                  Path yol = new Path();
-                  for (int i = 0; i < noktalar.size(); i++) {
-                      float[] o = orta(noktalar.get(i));
-                      if (i == 0) yol.moveTo(o[0], o[1]); else yol.lineTo(o[0], o[1]);
-                  }
-                  return yol;
-              }
-
-              private void rotaCiz() {
-                  if (efekt == null) return;
-                  el.postDelayed(() -> {
-                      if (efekt != null) efekt.rotaGoster(kaydir ? rota() : null);
-                  }, 60);
-              }
-
-              private void titret() {
-                  if (!titresim) return;
-                  Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-                  if (v != null) v.vibrate(15);
-              }
-
-              private void sayacYaz() {
-                  sayac.setText((kaydir ? "Tur: " : "Dokunuş: ") + sayi);
-              }
-
-              private boolean mesgul() {
-                  if (calisiyor) Toast.makeText(this, "Önce Durdur'a bas", Toast.LENGTH_SHORT).show();
-                  return calisiyor;
-              }
-
-              private void satirAc() {
-                  satir = new LinearLayout(this);
-                  panel.addView(satir);
-              }
-
-              private void modDegis() {
-                  if (mesgul()) return;
-                  kaydir = !kaydir;
-                  sayi = 0;
-                  sayacYaz();
-                  mod.setText(kaydir ? "Kaydır" : "Dokun");
-                  if (kaydir && noktalar.size() < 2) noktaEkle();
-                  rotaCiz();
-              }
-
-              private int dp(int x) {
-                  return (int) (x * getResources().getDisplayMetrics().density);
-              }
-
-              private WindowManager.LayoutParams ayar(int en, int boy, int x, int y) {
-                  WindowManager.LayoutParams p = new WindowManager.LayoutParams(en, boy,
-                          WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                          WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-                                  | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                          PixelFormat.TRANSLUCENT);
-                  p.gravity = Gravity.TOP | Gravity.START;
-                  p.x = x;
-                  p.y = y;
-                  return p;
-              }
-
-              private Gradie
+              private void ciz() {
+                  int yer = kayd
