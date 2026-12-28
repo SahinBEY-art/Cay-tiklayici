@@ -1,0 +1,423 @@
+name: Cay Tiklayici APK
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Dosyalari olustur
+        run: |
+          mkdir -p src/com/cay/tiklayici res/xml res/values res/drawable
+          cat > AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+              package="com.cay.tiklayici" android:versionCode="1" android:versionName="1.0">
+              <application android:label="Çay Tıklayıcı" android:icon="@drawable/ikon"
+                  android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+                  <service android:name=".TikServisi" android:exported="true"
+                      android:label="Çay Tıklayıcı"
+                      android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+                      <intent-filter>
+                          <action android:name="android.accessibilityservice.AccessibilityService" />
+                      </intent-filter>
+                      <meta-data android:name="android.accessibilityservice"
+                          android:resource="@xml/servis" />
+                  </service>
+              </application>
+          </manifest>
+          EOF
+          cat > res/values/strings.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <string name="aciklama">Seçtiğin noktalara senin yerine dokunur. Ekrandaki yazıları okumaz.</string>
+          </resources>
+          EOF
+          cat > res/xml/servis.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+              android:description="@string/aciklama"
+              android:accessibilityFeedbackType="feedbackGeneric"
+              android:accessibilityFlags="flagRequestFilterKeyEvents"
+              android:canRequestFilterKeyEvents="true"
+              android:canRetrieveWindowContent="false"
+              android:canPerformGestures="true" />
+          EOF
+          cat > res/drawable/ikon.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="48dp" android:height="48dp"
+              android:viewportWidth="48" android:viewportHeight="48">
+              <path android:fillColor="#2E7D32" android:pathData="M0,0h48v48h-48z" />
+              <path android:fillColor="#C8E6C9" android:pathData="M24,8C36,18 36,32 24,40C12,32 12,18 24,8z" />
+          </vector>
+          EOF
+          cat > src/com/cay/tiklayici/MainActivity.java <<'EOF'
+          package com.cay.tiklayici;
+
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.os.Bundle;
+          import android.provider.Settings;
+          import android.view.Gravity;
+          import android.widget.Button;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+          import android.widget.Toast;
+
+          public class MainActivity extends Activity {
+              private TextView durum;
+
+              @Override
+              protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  int p = (int) (24 * getResources().getDisplayMetrics().density);
+                  LinearLayout l = new LinearLayout(this);
+                  l.setOrientation(LinearLayout.VERTICAL);
+                  l.setGravity(Gravity.CENTER);
+                  l.setPadding(p, p, p, p);
+
+                  durum = new TextView(this);
+                  durum.setTextSize(20);
+                  durum.setGravity(Gravity.CENTER);
+                  durum.setPadding(0, 0, 0, p);
+                  l.addView(durum);
+
+                  Button izin = new Button(this);
+                  izin.setText("1. İzni aç");
+                  izin.setOnClickListener(v ->
+                          startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+                  l.addView(izin);
+
+                  Button panel = new Button(this);
+                  panel.setText("2. Paneli göster");
+                  panel.setOnClickListener(v -> {
+                      if (TikServisi.servis == null) {
+                          Toast.makeText(this, "Önce izni aç", Toast.LENGTH_LONG).show();
+                      } else {
+                          TikServisi.servis.goster();
+                      }
+                  });
+                  l.addView(panel);
+
+                  TextView t = new TextView(this);
+                  t.setTextSize(16);
+                  t.setPadding(0, p, 0, 0);
+                  t.setText("Panel açılınca oyuna geç. Numaralı yuvarlağı çayın üstüne sürükle, "
+                          + "Başlat'a bas.\n\nKaydırarak toplamak için Dokun yazısına bas, Kaydır olsun. "
+                          + "Parmak 1'den 2'ye, oradan sonrakine çizer.\n\nDurdurmak için Durdur'a ya da ses kısma tuşuna bas.");
+                  l.addView(t);
+                  setContentView(l);
+              }
+
+              @Override
+              protected void onResume() {
+                  super.onResume();
+                  durum.setText(TikServisi.servis != null ? "İzin açık, hazır" : "İzin kapalı");
+              }
+          }
+          EOF
+          cat > src/com/cay/tiklayici/TikServisi.java <<'EOF'
+          package com.cay.tiklayici;
+
+          import android.accessibilityservice.AccessibilityService;
+          import android.accessibilityservice.GestureDescription;
+          import android.content.Context;
+          import android.graphics.Color;
+          import android.graphics.Path;
+          import android.graphics.PixelFormat;
+          import android.graphics.drawable.GradientDrawable;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.os.PowerManager;
+          import android.view.Gravity;
+          import android.view.KeyEvent;
+          import android.view.MotionEvent;
+          import android.view.View;
+          import android.view.WindowManager;
+          import android.view.accessibility.AccessibilityEvent;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+          import java.util.ArrayList;
+          import java.util.List;
+
+          public class TikServisi extends AccessibilityService {
+              static TikServisi servis;
+              private static final int[] HIZLAR = {100, 200, 300, 500, 1000, 2000, 3000, 5000};
+              private static final int EN_COK_NOKTA = 10;
+              private static final int CIZGI_SURESI = 300;
+
+              private final Handler el = new Handler(Looper.getMainLooper());
+              private final List<TextView> noktalar = new ArrayList<>();
+              private WindowManager wm;
+              private LinearLayout panel, satir;
+              private TextView baslat, hizYazi, mod;
+              private int hiz = 3;
+              private int sira = 0;
+              private boolean calisiyor = false;
+              private boolean kaydir = false;
+
+              private final Runnable tik = new Runnable() {
+                  @Override
+                  public void run() {
+                      if (!calisiyor) return;
+                      PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                      if (noktalar.isEmpty() || !pm.isInteractive()) {
+                          durdur();
+                          return;
+                      }
+                      Path yol = new Path();
+                      int sure = 40;
+                      if (kaydir) {
+                          for (int i = 0; i < noktalar.size(); i++) {
+                              float[] o = orta(noktalar.get(i));
+                              if (i == 0) yol.moveTo(o[0], o[1]); else yol.lineTo(o[0], o[1]);
+                          }
+                          sure = CIZGI_SURESI * (noktalar.size() - 1);
+                      } else {
+                          sira = sira % noktalar.size();
+                          float[] o = orta(noktalar.get(sira++));
+                          yol.moveTo(o[0], o[1]);
+                      }
+                      dispatchGesture(new GestureDescription.Builder()
+                              .addStroke(new GestureDescription.StrokeDescription(yol, 0, sure))
+                              .build(), null, null);
+                      el.postDelayed(this, kaydir ? sure + HIZLAR[hiz] : HIZLAR[hiz]);
+                  }
+              };
+
+              @Override
+              protected void onServiceConnected() {
+                  servis = this;
+                  wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+              }
+
+              @Override
+              public void onAccessibilityEvent(AccessibilityEvent e) { }
+
+              @Override
+              public void onInterrupt() { durdur(); }
+
+              @Override
+              public void onDestroy() {
+                  gizle();
+                  servis = null;
+                  super.onDestroy();
+              }
+
+              @Override
+              protected boolean onKeyEvent(KeyEvent e) {
+                  if (calisiyor && e.getKeyCode() == KeyEvent.KEYCODE_VOLUME_DOWN
+                          && e.getAction() == KeyEvent.ACTION_DOWN) {
+                      durdur();
+                      return true;
+                  }
+                  return false;
+              }
+
+              private float[] orta(View n) {
+                  int[] yer = new int[2];
+                  n.getLocationOnScreen(yer);
+                  return new float[]{Math.max(0, yer[0] + n.getWidth() / 2f),
+                          Math.max(0, yer[1] + n.getHeight() / 2f)};
+              }
+
+              private void satirAc() {
+                  satir = new LinearLayout(this);
+                  panel.addView(satir);
+              }
+
+              private void modDegis() {
+                  if (calisiyor) return;
+                  kaydir = !kaydir;
+                  mod.setText(kaydir ? "Kaydır" : "Dokun");
+                  if (kaydir && noktalar.size() < 2) noktaEkle();
+              }
+
+              private int dp(int x) {
+                  return (int) (x * getResources().getDisplayMetrics().density);
+              }
+
+              private WindowManager.LayoutParams ayar(int en, int boy, int x, int y) {
+                  WindowManager.LayoutParams p = new WindowManager.LayoutParams(en, boy,
+                          WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                          WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                                  | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                          PixelFormat.TRANSLUCENT);
+                  p.gravity = Gravity.TOP | Gravity.START;
+                  p.x = x;
+                  p.y = y;
+                  return p;
+              }
+
+              private GradientDrawable zemin(int renk, int kose) {
+                  GradientDrawable g = new GradientDrawable();
+                  g.setColor(renk);
+                  g.setCornerRadius(dp(kose));
+                  return g;
+              }
+
+              private TextView dugme(String yazi) {
+                  TextView t = new TextView(this);
+                  t.setText(yazi);
+                  t.setTextColor(Color.WHITE);
+                  t.setTextSize(16);
+                  t.setGravity(Gravity.CENTER);
+                  t.setMinWidth(dp(44));
+                  t.setPadding(dp(8), dp(12), dp(8), dp(12));
+                  satir.addView(t);
+                  return t;
+              }
+
+              private void surukle(View tutulan, View pencere) {
+                  final int[] ilk = new int[2];
+                  final float[] parmak = new float[2];
+                  tutulan.setOnTouchListener((v, e) -> {
+                      WindowManager.LayoutParams p =
+                              (WindowManager.LayoutParams) pencere.getLayoutParams();
+                      if (e.getAction() == MotionEvent.ACTION_DOWN) {
+                          ilk[0] = p.x;
+                          ilk[1] = p.y;
+                          parmak[0] = e.getRawX();
+                          parmak[1] = e.getRawY();
+                      } else if (e.getAction() == MotionEvent.ACTION_MOVE) {
+                          p.x = ilk[0] + (int) (e.getRawX() - parmak[0]);
+                          p.y = ilk[1] + (int) (e.getRawY() - parmak[1]);
+                          wm.updateViewLayout(pencere, p);
+                      }
+                      return true;
+                  });
+              }
+
+              void goster() {
+                  if (panel != null) return;
+                  panel = new LinearLayout(this);
+                  panel.setOrientation(LinearLayout.VERTICAL);
+                  panel.setBackground(zemin(0xE61B3A1E, 14));
+                  satirAc();
+
+                  TextView tut = dugme("☰");
+                  surukle(tut, panel);
+
+                  baslat = dugme("Başlat");
+                  baslat.setOnTouchListener((v, e) -> {
+                      if (e.getAction() == MotionEvent.ACTION_DOWN) {
+                          if (calisiyor) durdur(); else basla();
+                      }
+                      return true;
+                  });
+
+                  mod = dugme(kaydir ? "Kaydır" : "Dokun");
+                  mod.setOnClickListener(v -> modDegis());
+                  dugme("✕").setOnClickListener(v -> gizle());
+                  satirAc();
+                  dugme("−").setOnClickListener(v -> hizDegis(1));
+                  hizYazi = dugme("");
+                  dugme("+").setOnClickListener(v -> hizDegis(-1));
+                  dugme("Ekle").setOnClickListener(v -> noktaEkle());
+                  dugme("Sil").setOnClickListener(v -> noktaSil());
+                  hizDegis(0);
+
+                  wm.addView(panel, ayar(WindowManager.LayoutParams.WRAP_CONTENT,
+                          WindowManager.LayoutParams.WRAP_CONTENT, 0, dp(60)));
+                  noktaEkle();
+                  if (kaydir) noktaEkle();
+              }
+
+              private void hizDegis(int d) {
+                  hiz = Math.max(0, Math.min(HIZLAR.length - 1, hiz + d));
+                  hizYazi.setText((HIZLAR[hiz] / 1000f) + " sn");
+              }
+
+              private void noktaEkle() {
+                  if (calisiyor || noktalar.size() >= EN_COK_NOKTA) return;
+                  TextView n = new TextView(this);
+                  n.setText(String.valueOf(noktalar.size() + 1));
+                  n.setTextColor(Color.WHITE);
+                  n.setTextSize(18);
+                  n.setGravity(Gravity.CENTER);
+                  GradientDrawable g = zemin(0x99D32F2F, 24);
+                  g.setStroke(dp(2), Color.WHITE);
+                  n.setBackground(g);
+                  int kay = noktalar.size() * dp(20);
+                  wm.addView(n, ayar(dp(48), dp(48), dp(100) + kay, dp(250) + kay));
+                  surukle(n, n);
+                  noktalar.add(n);
+              }
+
+              private void noktaSil() {
+                  if (calisiyor || noktalar.size() <= (kaydir ? 2 : 1)) return;
+                  wm.removeView(noktalar.remove(noktalar.size() - 1));
+              }
+
+              private void dokunulur(boolean evet) {
+                  for (View n : noktalar) {
+                      WindowManager.LayoutParams p =
+                              (WindowManager.LayoutParams) n.getLayoutParams();
+                      if (evet) p.flags &= ~WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+                      else p.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+                      wm.updateViewLayout(n, p);
+                  }
+              }
+
+              private void basla() {
+                  if (noktalar.isEmpty()) return;
+                  calisiyor = true;
+                  sira = 0;
+                  dokunulur(false);
+                  baslat.setText("Durdur");
+                  baslat.setTextColor(0xFFFFAB91);
+                  el.postDelayed(tik, 500);
+              }
+
+              private void durdur() {
+                  if (!calisiyor) return;
+                  calisiyor = false;
+                  el.removeCallbacks(tik);
+                  dokunulur(true);
+                  baslat.setText("Başlat");
+                  baslat.setTextColor(Color.WHITE);
+              }
+
+              void gizle() {
+                  durdur();
+                  for (View n : noktalar) wm.removeView(n);
+                  noktalar.clear();
+                  if (panel != null) wm.removeView(panel);
+                  panel = null;
+              }
+          }
+          EOF
+      - name: APK uret
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          mkdir -p gen classes dex
+          "$BT/aapt2" compile --dir res -o res.zip
+          "$BT/aapt2" link -I "$JAR" --manifest AndroidManifest.xml --java gen --min-sdk-version 24 --target-sdk-version 34 -o ham.apk res.zip
+          javac -encoding UTF-8 -source 8 -target 8 -classpath "$JAR" -d classes $(find src gen -name '*.java')
+          "$BT/d8" --release --min-api 24 --lib "$JAR" --output dex $(find classes -name '*.class')
+          zip -j ham.apk dex/classes.dex
+          "$BT/zipalign" -f 4 ham.apk hizali.apk
+          keytool -genkeypair -keystore anahtar.jks -storepass caycay123 -keypass caycay123 -alias cay -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Cay"
+          "$BT/apksigner" sign --ks anahtar.jks --ks-pass pass:caycay123 --out CayTiklayici.apk hizali.apk
+          "$BT/apksigner" verify CayTiklayici.apk
+      - name: Indirme sayfasina koy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "v${{ github.run_number }}" CayTiklayici.apk --title "Cay Tiklayici ${{ github.run_number }}" --notes "CayTiklayici.apk dosyasini indir."
