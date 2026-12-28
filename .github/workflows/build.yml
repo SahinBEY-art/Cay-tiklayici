@@ -19,439 +19,129 @@ jobs:
           key: cay-anahtar-1
       - name: Dosyalari olustur
         run: |
-          mkdir -p src/com/cay/tiklayici res/xml res/values res/drawable
-          cat > AndroidManifest.xml <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-              package="com.cay.tiklayici" android:versionCode="3" android:versionName="3.0">
-              <uses-permission android:name="android.permission.VIBRATE" />
-              <application android:label="Çay Tıklayıcı" android:icon="@drawable/ikon"
-                  android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
-                  <activity android:name=".MainActivity" android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-                  <service android:name=".TikServisi" android:exported="true"
-                      android:label="Çay Tıklayıcı"
-                      android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-                      <intent-filter>
-                          <action android:name="android.accessibilityservice.AccessibilityService" />
-                      </intent-filter>
-                      <meta-data android:name="android.accessibilityservice"
-                          android:resource="@xml/servis" />
-                  </service>
-              </application>
-          </manifest>
-          EOF
-          cat > res/values/strings.xml <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <string name="aciklama">Seçtiğin noktalara senin yerine dokunur. Ekrandaki yazıları okumaz.</string>
-          </resources>
-          EOF
-          cat > res/xml/servis.xml <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-              android:description="@string/aciklama"
-              android:accessibilityFeedbackType="feedbackGeneric"
-              android:accessibilityFlags="flagRequestFilterKeyEvents"
-              android:canRequestFilterKeyEvents="true"
-              android:canRetrieveWindowContent="false"
-              android:canPerformGestures="true" />
-          EOF
-          cat > res/drawable/ikon.xml <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="48dp" android:height="48dp"
-              android:viewportWidth="48" android:viewportHeight="48">
-              <path android:fillColor="#2E7D32" android:pathData="M0,0h48v48h-48z" />
-              <path android:fillColor="#C8E6C9" android:pathData="M24,8C36,18 36,32 24,40C12,32 12,18 24,8z" />
-          </vector>
-          EOF
-          cat > src/com/cay/tiklayici/Ayar.java <<'EOF'
-          package com.cay.tiklayici;
-
-          import android.content.Context;
-          import android.content.SharedPreferences;
-          import android.graphics.Color;
-          import android.graphics.Typeface;
-          import android.graphics.drawable.GradientDrawable;
-          import android.view.Gravity;
-          import android.view.View;
-          import android.widget.LinearLayout;
-          import android.widget.TextView;
-
-          public class Ayar {
-              static final String[] MOD = {"Tek nokta", "Çok nokta", "Kaydırma", "Aynı anda", "Uzun basma"};
-              static final String[] ACIKLAMA = {
-                      "Tek bir yere sürekli dokunur",
-                      "Noktalara sırayla dokunur",
-                      "Parmak gibi 1'den sona kadar çizer",
-                      "Bütün noktalara birden dokunur",
-                      "Her noktaya sırayla basılı tutar"};
-              static final String[] TEMA = {"Çay", "Gün batımı", "Deniz", "Lavanta", "Gece"};
-              static final int[][] RENK = {
-                      {0xFF0F5132, 0xFF5DBB4B}, {0xFFD7263D, 0xFFFF9F1C}, {0xFF1D3FBB, 0xFF22C1DC},
-                      {0xFF6A1B9A, 0xFFEC6EAD}, {0xFF141E30, 0xFFB8892B}};
-              static final int[] HIZ = {100, 200, 300, 500, 1000, 2000, 3000, 5000};
-              static final int[] CIZIM = {150, 300, 500, 800, 1200};
-              static final int[] SINIR = {0, 50, 100, 250, 500, 1000};
-
-              static SharedPreferences sp(Context c) {
-                  return c.getSharedPreferences("cay", 0);
-              }
-
-              static int al(Context c, String ad, int yoksa) {
-                  return sp(c).getInt(ad, yoksa);
-              }
-
-              static void yaz(Context c, String ad, int deger) {
-                  sp(c).edit().putInt(ad, deger).apply();
-              }
-
-              static int mod(Context c) { return al(c, "mod", 1); }
-              static int hiz(Context c) { return HIZ[al(c, "hiz", 3)]; }
-              static int cizim(Context c) { return CIZIM[al(c, "cizim", 1)]; }
-              static int sinir(Context c) { return SINIR[al(c, "sinir", 0)]; }
-              static boolean titre(Context c) { return al(c, "titre", 1) == 1; }
-              static int[] renk(Context c) { return RENK[al(c, "tema", 0)]; }
-
-              static String[] kayitlar(Context c) {
-                  String s = sp(c).getString("kayit", "");
-                  return s.isEmpty() ? new String[0] : s.split("\n");
-              }
-
-              static void kayitEkle(Context c, String k) {
-                  String s = sp(c).getString("kayit", "");
-                  sp(c).edit().putString("kayit", s.isEmpty() ? k : s + "\n" + k).apply();
-              }
-
-              static void kayitSil(Context c, int sira) {
-                  String[] k = kayitlar(c);
-                  StringBuilder b = new StringBuilder();
-                  for (int i = 0; i < k.length; i++) {
-                      if (i == sira) continue;
-                      if (b.length() > 0) b.append("\n");
-                      b.append(k[i]);
-                  }
-                  sp(c).edit().putString("kayit", b.toString()).apply();
-              }
-
-              static int dp(Context c, float x) {
-                  return (int) (x * c.getResources().getDisplayMetrics().density);
-              }
-
-              static GradientDrawable zemin(Context c, int renk, int kose) {
-                  GradientDrawable g = new GradientDrawable();
-                  g.setColor(renk);
-                  g.setCornerRadius(dp(c, kose));
-                  return g;
-              }
-
-              static GradientDrawable gecis(Context c, int[] renk, int kose) {
-                  GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, renk);
-                  g.setCornerRadius(dp(c, kose));
-                  return g;
-              }
-
-              static TextView yazi(Context c, String s, int boy, int renk, boolean kalin) {
-                  TextView t = new TextView(c);
-                  t.setText(s);
-                  t.setTextSize(boy);
-                  t.setTextColor(renk);
-                  if (kalin) t.setTypeface(Typeface.DEFAULT_BOLD);
-                  return t;
-              }
-
-              static void ayarSatirlari(Context c, LinearLayout l, Runnable sonra) {
-                  satir(c, l, "Bekleme", hiz(c) / 1000f + " sn", "hiz", 3, HIZ.length, sonra);
-                  satir(c, l, "Kaydırma süresi", cizim(c) / 1000f + " sn", "cizim", 1, CIZIM.length, sonra);
-                  satir(c, l, "Kaç turda dursun", sinir(c) == 0 ? "Sınırsız" : sinir(c) + "", "sinir", 0,
-                          SINIR.length, sonra);
-                  satir(c, l, "Titreşim", titre(c) ? "Açık" : "Kapalı", "titre", 1, 2, sonra);
-              }
-
-              private static void satir(Context c, LinearLayout l, String ad, String deger, String anahtar,
-                      int yoksa, int adet, Runnable sonra) {
-                  LinearLayout s = new LinearLayout(c);
-                  s.setGravity(Gravity.CENTER_VERTICAL);
-                  s.addView(yazi(c, ad, 15, 0xFF263238, false), new LinearLayout.LayoutParams(0, -2, 1));
-                  dugme(c, s, "−", anahtar, yoksa, -1, adet, sonra);
-                  TextView d = yazi(c, deger, 15, 0xFF263238, true);
-                  d.setGravity(Gravity.CENTER);
-                  s.addView(d, new LinearLayout.LayoutParams(dp(c, 76), -2));
-                  dugme(c, s, "+", anahtar, yoksa, 1, adet, sonra);
-                  l.addView(s, new LinearLayout.LayoutParams(-1, dp(c, 52)));
-              }
-
-              private static void dugme(Context c, LinearLayout s, String yazi, String anahtar, int yoksa,
-                      int yon, int adet, Runnable sonra) {
-                  TextView b = yazi(c, yazi, 20, Color.WHITE, true);
-                  b.setGravity(Gravity.CENTER);
-                  b.setBackground(gecis(c, renk(c), 12));
-                  b.setOnClickListener((View v) -> {
-                      int y = al(c, anahtar, yoksa) + yon;
-                      yaz(c, anahtar, Math.max(0, Math.min(adet - 1, y)));
-                      sonra.run();
-                  });
-                  s.addView(b, new LinearLayout.LayoutParams(dp(c, 40), dp(c, 40)));
-              }
-          }
-          EOF
-          cat > src/com/cay/tiklayici/Ikon.java <<'EOF'
-          package com.cay.tiklayici;
-
-          import android.content.Context;
-          import android.graphics.Canvas;
-          import android.graphics.Paint;
-          import android.graphics.Path;
-          import android.view.View;
-
-          public class Ikon extends View {
-              static final int OYNAT = 0, DUR = 1, ARTI = 2, EKSI = 3, KAYDET = 4, GOZ = 5, AYAR = 6, KAPAT = 7;
-              private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-              private int tur, renk;
-
-              Ikon(Context c, int tur, int renk) {
-                  super(c);
-                  degis(tur, renk);
-              }
-
-              void degis(int tur, int renk) {
-                  this.tur = tur;
-                  this.renk = renk;
-                  invalidate();
-              }
-
-              @Override
-              protected void onDraw(Canvas c) {
-                  c.save();
-                  c.scale(getWidth() / 24f, getHeight() / 24f);
-                  p.setColor(renk);
-                  p.setStrokeWidth(2.4f);
-                  p.setStrokeCap(Paint.Cap.ROUND);
-                  p.setStyle(Paint.Style.FILL);
-                  Path y = new Path();
-                  if (tur == OYNAT) {
-                      y.moveTo(7.5f, 5);
-                      y.lineTo(19, 12);
-                      y.lineTo(7.5f, 19);
-                      y.close();
-                      c.drawPath(y, p);
-                  } else if (tur == DUR) {
-                      c.drawRoundRect(6, 6, 18, 18, 3, 3, p);
-                  } else if (tur == ARTI || tur == EKSI) {
-                      c.drawLine(6, 12, 18, 12, p);
-                      if (tur == ARTI) c.drawLine(12, 6, 12, 18, p);
-                  } else if (tur == KAPAT) {
-                      c.drawLine(7, 7, 17, 17, p);
-                      c.drawLine(17, 7, 7, 17, p);
-                  } else if (tur == KAYDET) {
-                      y.moveTo(7, 5);
-                      y.lineTo(17, 5);
-                      y.lineTo(17, 19);
-                      y.lineTo(12, 15);
-                      y.lineTo(7, 19);
-                      y.close();
-                      c.drawPath(y, p);
-                  } else if (tur == GOZ) {
-                      p.setStyle(Paint.Style.STROKE);
-                      p.setStrokeWidth(2);
-                      y.moveTo(3.5f, 12);
-                      y.quadTo(12, 3, 20.5f, 12);
-                      y.quadTo(12, 21, 3.5f, 12);
-                      c.drawPath(y, p);
-                      p.setStyle(Paint.Style.FILL);
-                      c.drawCircle(12, 12, 2.8f, p);
-                  } else {
-                      for (int i = 0; i < 8; i++) {
-                          c.drawLine(12, 4.2f, 12, 7, p);
-                          c.rotate(45, 12, 12);
-                      }
-                      p.setStyle(Paint.Style.STROKE);
-                      p.setStrokeWidth(2.6f);
-                      c.drawCircle(12, 12, 4.6f, p);
-                  }
-                  c.restore();
-              }
-          }
-          EOF
-          cat > src/com/cay/tiklayici/Efekt.java <<'EOF'
-          package com.cay.tiklayici;
-
-          import android.content.Context;
-          import android.graphics.Canvas;
-          import android.graphics.Paint;
-          import android.graphics.Path;
-          import android.graphics.PathMeasure;
-          import android.os.SystemClock;
-          import android.view.View;
-          import java.util.ArrayList;
-          import java.util.List;
-
-          public class Efekt extends View {
-              private static final int DALGA_SURESI = 450;
-              private final Paint boya = new Paint(Paint.ANTI_ALIAS_FLAG);
-              private final Paint cizgi = new Paint(Paint.ANTI_ALIAS_FLAG);
-              private final List<float[]> dalgalar = new ArrayList<>();
-              private final List<Long> zamanlar = new ArrayList<>();
-              private final int[] yer = new int[2];
-              private final float[] konum = new float[2];
-              private final float d;
-              private final Runnable temas;
-              private Path rota;
-              private PathMeasure olcu;
-              private float[][] nokta;
-              private float[] mesafe;
-              private long bas;
-              private int sure, sonraki, renk;
-
-              Efekt(Context c, Runnable temas) {
-                  super(c);
-                  this.temas = temas;
-                  d = getResources().getDisplayMetrics().density;
-                  cizgi.setStyle(Paint.Style.STROKE);
-                  cizgi.setStrokeWidth(16 * d);
-                  cizgi.setStrokeCap(Paint.Cap.ROUND);
-                  cizgi.setStrokeJoin(Paint.Join.ROUND);
-              }
-
-              void rotaGoster(Path p, int r) {
-                  rota = p;
-                  renk = r;
-                  cizgi.setColor(r);
-                  cizgi.setAlpha(110);
-                  invalidate();
-              }
-
-              void dokun(float x, float y) {
-                  dalgalar.add(new float[]{x, y});
-                  zamanlar.add(SystemClock.uptimeMillis());
-                  temas.run();
-                  invalidate();
-              }
-
-              void kaydir(Path yol, float[][] n, int ms) {
-                  olcu = new PathMeasure(yol, false);
-                  nokta = n;
-                  mesafe = new float[n.length];
-                  for (int i = 1; i < n.length; i++) {
-                      mesafe[i] = mesafe[i - 1] + (float) Math.hypot(
-                              n[i][0] - n[i - 1][0], n[i][1] - n[i - 1][1]);
-                  }
-                  sure = ms;
-                  sonraki = 0;
-                  bas = SystemClock.uptimeMillis();
-                  invalidate();
-              }
-
-              void temizle() {
-                  olcu = null;
-                  dalgalar.clear();
-                  zamanlar.clear();
-                  invalidate();
-              }
-
-              @Override
-              protected void onDraw(Canvas c) {
-                  getLocationOnScreen(yer);
-                  c.save();
-                  c.translate(-yer[0], -yer[1]);
-                  if (rota != null) c.drawPath(rota, cizgi);
-
-                  long simdi = SystemClock.uptimeMillis();
-                  if (olcu != null) {
-                      float t = Math.min(1f, (simdi - bas) / (float) sure);
-                      float boy = olcu.getLength();
-                      float gidilen = boy * t;
-                      while (sonraki < nokta.length
-                              && (t >= 1f || gidilen >= mesafe[sonraki])) {
-                          dokun(nokta[sonraki][0], nokta[sonraki][1]);
-                          sonraki++;
-                      }
-                      for (int i = 20; i >= 0; i--) {
-                          float m = gidilen - i * 6 * d;
-                          if (m < 0 || !olcu.getPosTan(m, konum, null)) continue;
-                          float guc = 1f - i / 21f;
-                          boya.setColor(renk);
-                          boya.setAlpha((int) (200 * guc));
-                          c.drawCircle(konum[0], konum[1], (4 + 12 * guc) * d, boya);
-                      }
-                      if (olcu.getPosTan(gidilen, konum, null)) {
-                          boya.setColor(0x55FFFFFF);
-                          c.drawCircle(konum[0], konum[1], 28 * d, boya);
-                          boya.setColor(0xEEFFFFFF);
-                          c.drawCircle(konum[0], konum[1], 14 * d, boya);
-                      }
-                      if (t >= 1f) olcu = null;
-                  }
-
-                  for (int i = dalgalar.size() - 1; i >= 0; i--) {
-                      float t = (simdi - zamanlar.get(i)) / (float) DALGA_SURESI;
-                      if (t >= 1f) {
-                          dalgalar.remove(i);
-                          zamanlar.remove(i);
-                          continue;
-                      }
-                      t = Math.max(0f, t);
-                      float[] n = dalgalar.get(i);
-                      boya.setColor(renk);
-                      boya.setAlpha((int) (170 * (1 - t)));
-                      c.drawCircle(n[0], n[1], (18 + 38 * t) * d, boya);
-                      boya.setColor(0xFFFFFFFF);
-                      boya.setAlpha((int) (200 * (1 - t)));
-                      c.drawCircle(n[0], n[1], 16 * (1 - t) * d, boya);
-                  }
-                  c.restore();
-                  if (olcu != null || !dalgalar.isEmpty()) postInvalidateOnAnimation();
-              }
-          }
-          EOF
-          cat > src/com/cay/tiklayici/MainActivity.java <<'EOF'
-          package com.cay.tiklayici;
-
-          import android.app.Activity;
-          import android.content.Intent;
-          import android.graphics.Color;
-          import android.graphics.drawable.GradientDrawable;
-          import android.os.Bundle;
-          import android.provider.Settings;
-          import android.view.Gravity;
-          import android.view.View;
-          import android.view.animation.Animation;
-          import android.view.animation.ScaleAnimation;
-          import android.widget.FrameLayout;
-          import android.widget.LinearLayout;
-          import android.widget.ScrollView;
-          import android.widget.TextView;
-          import android.widget.Toast;
-
-          public class MainActivity extends Activity {
-              private ScrollView kaydirma;
-              private LinearLayout l;
-
-              private int dp(float x) { return Ayar.dp(this, x); }
-
-              @Override
-              protected void onCreate(Bundle b) {
-                  super.onCreate(b);
-                  kaydirma = new ScrollView(this);
-                  kaydirma.setBackgroundColor(0xFFF1F4F2);
-                  setContentView(kaydirma);
-              }
-
-              @Override
-              protected void onResume() {
-                  super.onResume();
-                  ciz();
-              }
-
-              private void degisti() {
-                  if (TikServisi.servis != null) TikServisi.servis.yenile();
-                  ciz();
-              }
-
-              private void ciz() {
-                  int yer = kayd
+          printf '%s' "$KOD" | base64 -di | xz -dc > kur.sh || true
+          echo "9e346bb4d0a58bb81284b16d10e781760503ade6889167f1b923378fab6c246c  kur.sh" | sha256sum -c || { echo "KOD YARIM YAPISMIS, YENIDEN KOPYALA"; exit 1; }
+          bash -e kur.sh
+      - name: APK uret
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          mkdir -p gen classes dex
+          "$BT/aapt2" compile --dir res -o res.zip
+          "$BT/aapt2" link -I "$JAR" --manifest AndroidManifest.xml --java gen --min-sdk-version 24 --target-sdk-version 34 -o ham.apk res.zip
+          javac -encoding UTF-8 -source 8 -target 8 -classpath "$JAR" -d classes $(find src gen -name '*.java')
+          "$BT/d8" --release --min-api 24 --lib "$JAR" --output dex $(find classes -name '*.class')
+          zip -j ham.apk dex/classes.dex
+          "$BT/zipalign" -f 4 ham.apk hizali.apk
+          [ -f anahtar.jks ] || keytool -genkeypair -keystore anahtar.jks -storepass caycay123 -keypass caycay123 -alias cay -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Cay"
+          "$BT/apksigner" sign --ks anahtar.jks --ks-pass pass:caycay123 --out CayTiklayici.apk hizali.apk
+          "$BT/apksigner" verify CayTiklayici.apk
+      - name: Indirme sayfasina koy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "v${{ github.run_number }}" CayTiklayici.apk --title "Cay Tiklayici ${{ github.run_number }}" --notes "CayTiklayici.apk dosyasini indir."
+env:
+  KOD: |
+    /Td6WFoAAATm1rRGAgAhARwAAAAQz1jM4JcHIyFdADaayLCw+EHUQw85ospeXL7CB+2dolt0PLvcUEvzmXSFansnVw6WHIy6sFbqjly6CWrDLMTOXkT/3kQ+
+    YgwNu6Ju8DHDVFCqp6XyoANfbG6sjYdA1dKLL/5tBa48xZ9qjfvxoFKGC5f5tUt9yxG23D1A15ufT+K3RHTjCyfRQ7EViwrSoOeeTDVCqKqZZrSbZo4qIGOj
+    CIvmfJJ4xeMWqXiufW9BynEKRb22mYfwYr6BdyjpI2uFi1Qfz4GpCpu96q0KIIZGxmEt/Iwx0i38PH5kLZE2ONGfQX/jSDffj8HLjTueq1YxihgRbNXnUCNZ
+    /LF14i/ONPPP7eXODKuke3Q9HMN5DzroDHEg7U8umkU9tEEm2uMcMA4WoYm5ynIPhDtj1CC2P+9v8uT4XKEUS7aJAMkz6GpFaWCCEqNXCJ/UCB7+CQok4ln0
+    rzJUKBAALVW8Jw1asLx31/RVSkJMqYuoPVxP4KMsOG1IQput46jQiXPf4yKe/XTumOW0tBSt6oxdigwnk5aPxKydVwOL/0HrxGVhcXG1UbJUMZPNTyqisVk9
+    w9HNXXVBLgNbMtr/gIQeE3oLYPg9alAiQO7LZwhra8yn2lLKlAZh5y+4zG1yBbbZhvrel2Jj1WVMFrxUKaMNX7wy6PgDuPOtYZnIsUMWKqpmwVMP+y7FboBK
+    gowvg2iQG+lgIgptmsyU73CmFZ1EkbjMHrmLcVXg9FFK6poUIBYMiafSQAGe+psyuz5FZANm1n/9/xn2N+JLS2qxUM/D9Qs+C6+FfGXSv1OPV0R9AleXO9EJ
+    cwWTNlWmBa5WTdFpMtJrw5mFhu4Js5SxOalig8QStYiypM20KnLbCkDax9eqqR/DpF1ssC4uJYGRxVkF0ZRMyBlWD7LFkqqcyWA5EV4GAM5oBnOvAT2IAHcV
+    Iu/MXqrk3J+OhgYAMrVjXvcwYisZ817nwbUtZ7fTjWFHGXCmS0sTnN5+l4rYmlAvaM8K40DXbxXXnqNEP0yVQpWxFNcsl0csI1lPZ28PTQyRVjP9Wh13/ruX
+    dL99R54GOx0Q/vYuJdUy3IMXTVjuk1lI83mu9pReznJ0qa/Qk7gfXiZr7TdbFhXFNV2LgwMwGb5ixxsvs6TI/bg7yPaRSLbuovVleusY86sUNHuN5G1Y+bO0
+    NGIRp2ql8W+VSkGFsqcmuWhrEBiopnAT4WZ0Gk1D5JcRqdqjAyEebnoH8VQ5esP/xadvRZBUPPTqkmTHFGkcepH0RI/mlkUjE4rdeW09d7z+Vs92wyMqA/7r
+    Yn5yHXK45CL/Ptw+zrK2MzPerGaDw8KtKeJ/LzzKgypCTALCBA3NNpO5LYlvCb4LTeKIy0AHTlZ8TevKBpcCTnps0KdIX4bIBCIEPUrJXJWX74PqXEvUiDRP
+    m/NgjnNdtuKYRENuXskVvQqKZh8TD2928b5bjYzQdkiaYBXCnzk0yjaVdw/sUQeSkra2kbxeVylN2TFcAuA3TRM18OI05rz5jIKmTQJj7elHe5GxdIU1Abta
+    QM1tyhMQ8L/KokAq6WRLow6D+NijWPh1J2elPBwCXtLsN+Dfw7umfE0qA4jixQvkXk+GnqeG6w9rZwbzumro1ZyMZucaxLMutOD6dfXe1gg1Wr5jr+L7xQao
+    eNfVQ98CU0VmriB4fW7EHLYiTOP3lDAm4zqJnKcDiH7xJZG6IKKbU8a+gRjYfb1PmK+By7ehcmML7fkLyIWYeExWuJ1MNxOiHg8A83TCrzcJEa+QpMWHJKqw
+    p9DzZy7Oy0MdOgeYpLf2tu0T/EPiGqWCO5zuMfz120imP0krS9UaFZgaA3y2Lr2jceIrthaaEiU37K+FzJ5EcoVk68EcYc2+NBh+gkZcr9tydKX4RAUXyxxe
+    nPYtMWiKTNkJIh1lGgCSS6N9Oy2eEKTPCOKcv2Nmtgb1uqtNsrJUiwkh6qVUgE3bXWkZZfCYMxClTNf/hbm7qLIZ6eHFbSfJFlcjYKnAua7h/W+YNzs7JrLY
+    sAF6oz3FwZG49lS00Luzkjiu0oPGgp6i4O8bNl9YGz6DgH0++yXtu55v7qPEo66eJbnQSFique9thii6xooLoak2uACoKp8NeahbIIQMTLxY1Y2zSaJKol0N
+    LDF+QO6UTYXW3nLoAJXTKIiEl9/+KkHxlJS6N9GAW0Nip6FRWmxah674dOqpLdKj1dMR/4xyTN5wtJPBq9stg1MEA3WwW1xDSBtu8zentSMyzunVwuRIm9CV
+    bywJa2ticE4hTNhcQAicpar3M4gvRugIt/y4nNWsQleFf13JL8acJN0n3t3GSXAobJUDvF1wCv6KjdzF2EnDbnf46BhFpEccVA72DhJ24MCt9WTIelEFNKTa
+    2pJ0Vh7CdYqPg+0Ol+KIPjRmwYIf1M53Igm4VspDrZYzhbAy1Cl1BB8aLB09BAG8Q6IgxfEOc7igf3Fv2cVJ0naaqUKdFD4GaI21skWKcLdARvtxiqu3jC+x
+    jJanzOFKJefO93yP8OE4WypHv65d25fnjtzFd288N0TpSazvs+hfPd+prUptl/o/uiW+q1Dc7CHaG3ySlZODoYTH1Yq/w9hAb4YSsbZXdmFkBPXcNW+3V85+
+    lrR7Xj/YWZo3Qn071zXD8GsymrQVSrWwbno+ckr2ezTTZ10Kst+alRiL9hDQIRaKl7f1utvOy8JR9nxl72ZhAt4JuMbtw2lSjgSNFjmAo+OeQ/UAQ9VlclyT
+    Qk/regMGNlOE/Noyju+H6n8VdeBf1SPH36VPFMOoTEa5CNmB9YaOgZIz4PnfxJENj0H0mc94pDwlC8zrmbjtWa+l0222ifHln6lTdLvrpagKQeMdhpC/4mYq
+    +53uRuQRZVSS3CnkUBQWUM3vXIIeemYqgGCrTTeDgglbxDqdyzcKfbES8ZQKPiqir20w1iV9vfZ1ACuRdX4xeUphblcJr0Jo8sW9d2wRMSobBfsMR35UzFTJ
+    6wuiyMITUvgIYJkv7Y8ffh0K4TnpxAZSQeMQJNfSp08K530orJCLulWYVIexl2+z5HGIYvPmGsfJ30o15R1a+oAIirz1uPnYeEBnoVGSHjeNKZyghWZHlfKh
+    HScXdFc65qyTOxceY5KOYVPfn+P0H+aELYGlUwYXFE03qAGSM1zZHlFJQNq0/PKqwz9ldgCveNkdUKgxez+QXlJPo+o7Q0Ib6zczY7ODy5MB5LVoypEwfeny
+    ErypHy7lnn4CrnlPm+9a5eAaJ7cImdwQ29RrjCsyuJWZ/neNAoMfzaMU7hjArlkrbWmPZjmkNQOBAWuW5qhosDFnVM8/PRA7FtX+m34Kh6tCT2crWNvywGhW
+    3JsLCJsd3JWmIO2QbmbdOVN4QbgxTtFL9dzQ5fRzJGIV+je+D12luMEJjEh9h6KffOiZeyroxxJlENcQpvbDTRRVDiIUb5Z7Cyg1BQDsOaC2VIsEstfo/eOm
+    ja/N22m8roLe5fna+D2EcIKsE0Ppts1RD0lNu4nuw4+vDxPkjH1UfzYRiy7aoxkJ7QKvmMW1TA8XQc1dZxZL3sPZBA13gg4zAHD639ZxH+Y6dEfk410E5+GF
+    NvnclI/OD4+QWZ9QV61AzI8zWfuRvFqi1YFl/6jLYMLwOGD0CHS0BvbIIoJ4A1n8ztSNX+8HxhsYw0xspkmo3CAmz/B9dISFvg25A4Bv6pqZH6dYjBh+UMQz
+    K9yCIvwGPRsYHIetxFAceSZWmTg6jwy0qNxmxPtu5s3YRagLmZg30+X+WeIVnsNd8/P1vqbEqIFBjMrD2a5aiIgX98EK3lLK3J4qHMZfd2YPtxg0PdUDZn7G
+    vJ04Kds1Nnx03S+BA6nhdcycVLILcqThClKomuCtUlBIuTc8pvIHds8cBakPu5g2JNlPtSx1Hg1W4gaWjg01Cj9y15H+AMu2qxvg15q6vil14ioePYYWjdQO
+    x17S0oINdah9AYCkUbnlgMroFT8bh0URnNZnREuS6bZe71l6KaWC+nhr8MEZpxnx2bFLZkSZErBr1I9tjBbnrx5Z6GemBF4lFGUrK1qyYDIJ9lS0bTFOLqoA
+    wcxmbXLcLavXvjR6xhKRYuWY4TBYKLys5CyM5nLhjiJI526QHxU/laWuB46Z04BRihu+Ya6NjimPnguwwglxIBG0XKW/9WgdZVd8rRA0QkIqqW85JGhbU4xU
+    8d83xR4Xgls2J7IUcedZepiz+uNRL1/cYGXfJ9KWUD6hcI0fPnQ6wZJ4SdhUY+y4FQ3pSSfpAkCpRcsADFYUGbthYB4wsDzNcfllCJFnZvOfVdWvLgxnajlK
+    lUN/Is7TRNjzLJ6OrbtVW9EMCcagLL+Dh7dHnJ3SI7SP8wqu/jAAp0g6cDcuPhPP3CtKGij4Vt/8qh6Lop/4ir5uF+L9FATR2q28J+6SxYO8Jez5w7VlVoIY
+    VBAiK2B6oeecDEmX3vrl8weaMgJX+6IE4vsKHYUbL0/CGT/TqKmKbTsLpCPXcXB4pr/1ojYU7HLzjh0xXx1Eg+pLhtkf+J6a0B7NAoRQrtNz/f7yu4OT+UHb
+    7BPlqVHBlrLMtjIcd0UKZBxqjm+yc80j7fetkMRLtqXl/EHel0eapkkTN1aAE29+prDJQYVNA/yDWGAkONBlnZsEU8iDn+WwXwwEdTAcOD9PRm+GbYsU8RAD
+    VJ95APwwYetcfKqECjaEYKlItNiGlyf0JkIc9RDm2F2zUdUyFdNAj756io9/OFMk8ITq77y2dFH1GYKEZUVJMjB0/1TKqGKJHOFou1Y9lu5jlNInq/VdeQou
+    em4gmC8vAUaEeJOSlajjwV8XrS/yN/rkVheMp/+GRXCwIlvQC5nP+I2SCA4S4Dczn57LPtw4oDmnaFR7IBqtU+sUaMyQ22UGPoe+LHnNPIlBa75TlNjyXK1f
+    FxRJP+Hs2yah9ZvVOYzTYaHSWTtXrA5MeToOXMCv/KE5OxF8JYMfguhaHrB5OhE/ccs0hGkVUC7jufssV+MpaWDL6d6c3Cl6/zx17JhJoQCwm67b68yGtsJi
+    olf1tKT31uhlo7b+KnnRY02w6TNFVYUzbbDWaL/WZKCqUXGgG0tSG7pnUScle6PobKiGqXyxa0mYAJLs/xB89OtoRHlasTp0UZhWMYboCSSZsJh8gptwLDSt
+    efIpXMzvNY34BzFJeDhTnM6pePw+EdUFsg91nL88kD0sGzUkkNOe0NIiOidkPBXU5CsmfsUoBvzg0i8xxgj8UF5tK68a5xbdkWR5ZSRbBP6moN98y+xDxiVm
+    qpueP687BBM9rB4odnmpxkhdJDOnYZiepzynP5iUasgxU67b3TtaGI7KNzQ8k7VYfaAv1RokD1ywxtwjLOs/Ae+ItGy1daOynq/q/abx6j7LhG9ymbd5MKOU
+    UKr+nE5JiNPuoB4dNC5TMPeC9qfD0BatNtZEBbvlRnQ/urp+4KUGCsGQ8GDsE/XQ+jcaNOx6CaXF1vcUiRa6rUCZcGL1jI3B+coYPdo4kyR9UW2fGbZxqn1t
+    JzkbJAf5fBeRY/BNJqrGY0wnwK5gYB++4Fwi7S3IqX/EzYzvHoZi9Tpmgk3KAsTYITzpwd5AshhFc7j8KrsFmjSqoj2HLFV5tpnWMyaxBpFwg2QTDUXD3Fm5
+    mLgWjHHYu3fFbtxio21PO/sPY3XJ5XG/V16QiZjPZEsf46wNHZmMEC8uUvHETrEg/TLXH/XHMTbVodfxEk+vWPhEmolLxJym2IhZNhjV+xyGh8uf7fJTLz99
+    dIzBIMiq6BFZT3CYl4APUUJ0QopBIf53TEMZauaOLRXu9OkkMu8b0+RWOtnDX2nKkrunhEXnLMH3/IeMv5nKB46jS4d/TB4v0jPLAdAauVIxnor4/X3AYX9v
+    lcUhk7PDBGsMHnjfgsXzIOPR49yrvR69etNDOfx60Nzdvbn2w4GjPnjP3+M9zxq6EoOZSsE1zvzwA52yVoDRNU7L93VfTwmuDbc1/ZTLGDTN/+dlrGw60Jn5
+    rfpVuAP432iKIN6LzSJLcsmqD5GnU6u2tumTXxk0jYwbIoaYc7zF9RsUaIn+Xe7OGdHwaMe5lDk0LySWuSbIMxL2vg/eS8D9KBPcdYvUt9JrGV96gPyHBjoK
+    OsJoDwVtW6pREtF3FwhNiiuTUyiI0SmUn01G2Zogpznzo7EyQFDrQ2M+e6h/ePn5me4oPH5uHmuqtosctmy8utSffxRfM/d4Lz9v3EBaUmG1mW3YSQldmjha
+    1CVblWadQ13xr/e7rTgDIt58CG1vBLtR2kpU2klgW3Os4qBThg9c2bruLhaWftDw/IrTs1TxR45myrCWpI21M+3YVkWmzzLDZ+fENQri2u08hrWAftMnZM2i
+    xNTbglv0fA2X7TddhX12TlxaPI6zu4Mbilgu4u2s+UmMmeorQhfMcqEKVpodK47QcX59AOvdATM572e0oytvVRpnk6OJhDZB2UqcAx54qfAztfcr7XTbIbQj
+    2zF8db/jLFMSnLYg6O0o+GrTI8IFkViWTVh4apw75nudCcmRHpRqKj+slEGmru3jC4HTBBe4bN6krVL5Y5cLufdzVedAIF0r7BdJgvAqi5Kt3igb+diHVC6O
+    BxsUGdHldgGYm6vJYhY+07hAV805zJZve/MK7Z3FYGy5NKfmeC97EmWHzyxgrpxZdqkijg9G4leMpcXSgRKhwgzHdar7u2AUukF0KRdB72kYj/Ly0r58UHmA
+    A+hkwHZgfbR42AkgXC8BjbqMmdOiHiu+CGw+R4+xfcHd5sZxi98zsxEYYVq5tKeXyQIKfCxG3obePEQvZOU1sdIskuDbI92nTxPD48cCN/WaVFgdQIaEgbC7
+    Cu0iIq+4OXL357apcOjf4QMmVku9NsdrOhbCLe81xleBfa/L7PDE0MLnSkdynJ6qB8yYtjbnQLAdHSBXMH21g1fzLlX6j1mkVrExvAI/DsyKi9ISccM5UY0+
+    TphUfRUwSXoi/ag1343Gbc5/GnfWERNSYHiBeZqykMTf8Z5dwGaZIK6giNpjL12cseYFUHEVT003fdcRcfFFwwkFRV0rxBIEAwgC1lIGRW+P2FeCWPi4XhmL
+    bYD7CgbjLRsfnxW6YbzkAER4YcGdPAJJsVvY36x0fuhrPFc1B2anGRuyAtbKeDDX5IpQY/If6X/8nnvHyWa0kXLCmd/+i0agBbR21O34Z/Pre+/L9rcK0djG
+    t+y3M7CF3hSqaauuo4CFqI52YkVgRnnT+XZmNsoQbu2MQuDuht0mYcXCxIPy3FSMa1Ww7APMqgQmaw58abzbwAoNeGlu160tKY5KUT0k3NaMvcvVYLucwhVC
+    fLi13hUSz2q8rQ5wJj+Sc5RuYzHhe2z/myXdveNEfibUV31ftGhiH1Rox6kw96B7Sf66UjGVrMLYTfyx33r5ygH4gHCuD6vrzG7FFr+9vOxJreYiLsg5Vrzb
+    zjD0DxvVaN3YLT2R6667+K+tcC469vJA6U59AMoAZ5dfy26UqTk/fSEQ4Ii8SCdjyOsYhG/MWJa8h7/Ru4+8gou5XLuCQeLJly1TflrgQkJ2Qo33bjEdce2F
+    +0Svfk8OmEy/h+U2Uy4l4gVZ3wnD6ObfA+kr0gcydn68Hwgw+3U5+3n8SyLDsB9r0G4u2l6E30WkoixQN+3z186SXfiK0fDrfn7Kg1fMMBns9b2xX7E5WItO
+    BaEt+/no9qtc2ahRX/5sVal8SmuSMs9eyHF6NfBS4KA0JL+h9r1vIYQT+M0Ca8IJTpwUMbIiw+fP0I41+1YY7HwS81QKPnWkQcImKaZ5QPuT+y28dxFZxDig
+    pRrj9kUJ6Hr3rPmRLPdBvU1/Z7akOJq4j9M2vuzc8g2P7xpWpAPExhuCstQVuY00AEYjcwgvkdjVGHGlu3QkHwt8IeLgxOjvphocqgcse7hEt/xDzZ2f8I4Q
+    v8mT/zxE5lCR95KweXR4cMHubfncP82B1vKvO4LP3ri5F0hq1gu7ifMw/PLmbJwlfu0DI8GqIahfldJSy7XGvwVsMrdkdEiAw8lZsM3nepm879NhJYC1r5qH
+    PP5zSX+FkUBPLMXSVHEHcJ9wtWP4rFlBCPMNwZ1pbqfNpOlByZOS39v1vYqa2tL1wiiczEoTGLYAmy0e0mTplWoAJRdczReOY1+GLEgauRXxD53BKMgEGdDm
+    0grjGvLjIQXnY4gsho3anb6ptABL/f5Db7P9vDFzwl8kKQxjJIOgCTomXTm1rjh1DE4d2M281a/N0neRb/GJSSs0r5lrHz/SJ9rfk/AhUE/yCqqzOjiSM55I
+    8jUj+/yqybg2SO+ui9hhDPC+apx61BeERiib3+ssxlkzkihH5d3nkaQ2bfazZpaB25/lHI2bX9RWhcqbyfJp5aCPi91csBhmreqngwVh/2MAP9XgErtrTAZD
+    ihP3ZM1vRjHEgMAslwcMzDPLlVJFyD/MedNPHw5GSWzlJneTwMRUXiCuX5Wpm4xrAlcrmGTbvClIK8iS0eXPGcx4+60tP8Wrvo2kCNcO90UVXs4QbR7YTl77
+    dlLsr3Mjslf9xcL0zqw3b7nagMKZsRsuzZYE4NVU1jGJM0Wcja8rRVqdunW3RXqbVNr8DtqFCL/ogsYzv9bchnH7hjRm/KG8v+fN7/YQ6so+OAp+TJPMdYVy
+    l4oCbIk3iIBwZLgFwWSGtClTvQ7RkcKOZfNLlt2ygrKABFzfXuOMyhTwsFZoGoRX+U6AeVwWB9UVq67tQPTZ0sgliXVcqmdvDRR1LRseakgPjJ+jtJlONnYU
+    xwmgvUGOklPkJaJ2u1Bksu7cxcRFD30ZvSNO6n+lwftxF3CJskD7jhZ5z+eLOnZPYeQB99kt+tGlRNdcjxHKuOeVuMrEg1XqKbTppsW7ij3RBYf3K+lGZLNv
+    OvYcoCQlszSAc9eJWaloA3P9R+3Ut+BjF3ZSlSCUbnIXxobTyaHAfNj8HW8MLC/fGE39PNMTQfB6dL17DINv+gffk+DAPMMpdFIOxhSUv+AYBwrGjuLM29qu
+    /YGhFbwV72MTB3eD+wDlgeFakq0axVc1KLJctZ6k8GxNwbl+l5zHUWQdxmTXFkeEiBY+Z6VP8bxcVHctBBFV5B1OJyP3/a65qmakXf5mmiQjbhsiFDJgekUW
+    fADCq0CkmdfKVN7+uXUWWvpKWEf197efdA4vF/JVbfQbatA8bDfDNJo0rBxmtQp02J56w4pfkreIwzqXVwHx3yqJ3c1qGG9GmnfqJOFUMOnvzwwx/MME+tB+
+    xrtNqNHOV+S1vt0Zy9IUk1wHv/SLQlOJ7nwAuGS8G69WtHDhJCjkBnMTHXoPOIZpDY3sLwR6eHQJi8Uawi0vrcv3mZSYHZGvgmcKEFFboRWMDZhq+CPMGk8B
+    NTKlHL696oWpMpockvy0CGoOx20tjswQ45QzsdXw3kYORWQeguLAYRqJkYSSyF0wTLcmEV9fXKvJ7y9hopq8gg4pkoDq/ruolE7luSOBDS9ikwUNz6tZ0qkp
+    +QyYj4EiUGycCtvjODDU0s5hJOODjCPuWkvR1fTsZujqDpTF7SxYT5wsVQh6D9h+2K0bhLwSFpUDPkaVDpaRM/my6KYAwBLewfl7l2eR3xhXBLD/CBppT/d+
+    p4oxhXHoD7gUCCzDc6KSMpYB9YpUXq+xXjWNZwoHEqPQ0zM0CwlM+gs9CxefwGhfz9AJn/wcxOB35FW/IN8iZ0pz7FXzUuZRnyTiNNijFqEx8AKPoUAuLT61
+    ztAlKE3pmHHzMSFnfCTg+n16difUJ/jIYJ2zpELOf/xijV0gKoSSHNprYy/6SCauAMk1CLH+vPDd6iJUHGIK+blkHKjNVlN58YVFjIhgkWwGL2OdmZ3LUO66
+    9HWNbrMJTQ9sKxdE+ERapL/+6ngTyMyj3ljK1cro6WraHwLOoOfCGU75Xmt54QJc3fkyrXFaAuBqX+/N6y4BPAjoDN2D06X48MzhF0qYc7YTGJDLRskS+MYI
+    YhahdGYU7QBQ4zaZEyrh0iE1BjB2srQAkUK/LoJbsQ/nX3ZOLP4SCYxvz5quq/LSu20PTaT5wHzeC+s0YW0BUpMs9qgeg+FEdpwDFqugOH4SP/102nFKrWGP
+    Bu+SbzqBqUjj3j2vMPNz9yiK/K7DtyRhJowcmSHvHM6cJm7S1mnbUa+VIWIAswJ6N9vhV5XhkkgYVx63Y9dPRh+GD1mrEroSDhETl93lY0V+y+C2dWh7exIy
+    g9Ao04SgR78x2eggX1A9JhiT3u0C/HgkJkveFS8xSde3/aJ/HElwNrQb1lv7jQ/vPXzPAMIhrXKVxde1KSJ35ouF8ig9MeUGE45VAAdlu8vCy+Is+4IEHaxe
+    BjrZOz4Dgivqof4a9XYYdE5kBE74v3BnJ+TtkVS51mFKUlbgzPSK28MqzsxO91BesC107rmGEq+ngubnHuL8O/Dr0JAZcRhkrbzYn8QlPGwL8MqkFbzeh+tL
+    l1MbVYJzLWEZB6jXQfXte2U+WDQpMpuz3hKE54szZFolwbGXcl2nFUl5zCMA72vNe0FfWWxvUBnyeu3w3UJXOFOuvyu5RIebO++LHziU9R0Ww1S6TxQ65qIR
+    MLrFpX6mdwxpcsjbpmZ25tn6uariJ9EFSbXlOmQZpdxvhPiP4YO1h6BzOaFNnXy8GxJC/NI24GBv7xJCeMHIousyg1rT0Dj5D3Sidycp2b+HB3iFAxqeivOb
+    P5SmKsbO/AzfaqTgaEYYbxZONbYS7+oc/1tDY71OLSyKurNZ4amE53FOQrmzkmRVXHUm/ryIiZNu5vGv2sVaVqNfOAMo8+hkqUjRLjOWEjw6eNkRXxV2y0gX
+    R/Dr/VkpLfBppiO0/Z2yftldXDRPo6WPPdLTK/oX/ob3yopQoewOqOsxSMtpmIyxb5yStukCF6d/ooGgOCATXxRCDoyeDl0KlIZWMa0fx68hcvKx3euTwyJA
+    q70+znWnZCP0zzcmLgdII8sQWvTz/izCKitXNjXIIOL6ng5oibpfKOmwnCaVM7ZbSMWn9Khqt3FqHC2KT620n8W2H9eccCZ8hBUB2y6bPy/3fg3kP6F+9HaF
+    1/unX/Hkj9/PmvoEsseKtLxFzqvcxZZCB+1TH8QjpLROMjr297LC6l8thxVROXLcBz+fai9Z5icmnMv8ZCknrNwA3gWZsCbMXuHxC9NKttvs8Ff9wYGb7g9V
+    EouR6dUAhXS0eOvmpRymCfnPXiPsgaO81ZvmZXF02wtdU5ux1QY0i0Md+yjy/hW1lkc7HDKkGYCUzkVRWeY1zQeKTeYAFFQcHtDHOy3RXFsXB/vUpQ8lwkQa
+    yd6X/KnEbW6R1XPNZ5rKEaH7FFpO4FDKFZUdSrmqCLv1kIaXPWgYWOidh3DIb/ih8GJP6NJcoCEIC3rU63rt++IDBo9YjF0TfntApQ0zPOUSw9JILcfm0/3q
+    CdWl9buUZcI5X1N9f30keK8Zy8INMzhnQ5KT7uC4Fl3Zl6BfSxO6tll/o7uOCXaZQ+kKCZSkDTOXJ409wRIOfXw2vwOBI7n0dnHIkSYYZyxyJARp/jJ7m6R+
+    BfFcBAV97N43RYYFoWqzLLnkuY1T7oy8LONDpmIaejdBUyaWnYaBcpzb6v/dSSq/JFejv9zl4kiCseT1bremQTGIWmyabGoeeSuFSSXnPyQzoSLNmD1tn8Xd
+    qyYyT/DkpmP3//A+6xj2C1WTOA3PSSjtLhRUcYPulVFBjH/ubrm616OW+iH1ImHNYeQwpGPQKrXuSd5yDkf7EXdUfA+Nw2Ivz+ARiqUTiZb2dMcI/ZTlYBZT
+    y3RWRtDhVR19GhdhS+cZsXqmBbRh+3GXs/ynM1w1/zdeERZ29c5fdxBFzAKlbtrk6C8tye8aCWvI8BWZdIvdoygmh67E4O3bgD4hTx5Qqy6o/sAUgXs2AiiA
+    9Rfi0gvYX5uud/mccRmqeA33354r2rQ2liB7T937swMFvPrDhnI+cvcLmJ3K2O5Y8EynC8AfYpIUkN7CxYIgRtUt9i6Q2cC+gbPmW2ZUzLLdU+iy6DlaXD8k
+    eyEV13HojVd7dljtfwIdyK5yHF5NOkUAAAAAAMsYfWRgk7yuAAG9RoiuAgCj9Y97scRn+wIAAAAABFla
