@@ -1,0 +1,174 @@
+# 👋 Hoş geldin
+Otomatik Tıklayıcı, ekranda seçtiğin yerlere senin yerine dokunur. Tek tek dokunabilir, basılı tutabilir ya da parmak gibi kaydırabilir.
+Bu rehber her şeyi baştan sona anlatır. Aşağıdaki İleri tuşuyla ilerle, Geri ile dön. Şimdi okumak istemiyorsan Geç'e bas.
+Sonra tekrar bakmak istersen: ana ekranın en altında "Nasıl kullanılır" bölümü var, "Rehberi aç"a bas.
+## Kısaca nasıl çalışır
+1. İzni açarsın (bir kere).
+2. Modu seçersin.
+3. Büyük düğmeye basarsın, küçük panel açılır.
+4. Oyuna geçip noktaları yerlerine sürüklersin.
+5. Paneldeki oynat simgesine basarsın.
+! Bazı oyunlar otomatik dokunmayı hile sayar ve hesabı kapatabilir. Kullanmadan önce oyunun kurallarına bak.
+## Ana ekranda neler var
+## Büyük yuvarlak düğme
+"İZİN VER" yazıyorsa önce izin gerekir. "BAŞLAT" yazıyorsa basınca panel açılır. "KAPAT" yazıyorsa panel açıktır, basınca panel ve noktalar kapanır.
+Bu düğme dokunmayı başlatmaz, yalnızca paneli açar. Dokunmayı paneldeki oynat simgesi başlatır.
+## Sayaç
+Bugün ve toplamda kaç tur atıldığını, ne kadar çalıştığını gösterir. Her durdurduğunda güncellenir.
+## Mod seç, Tema, Ayarlar, Kayıtlarım
+Her birini sonraki sayfalarda tek tek anlatıyoruz.
+# 🔓 İzinleri aç
+Uygulamanın başka bir oyunun üstüne dokunabilmesi için erişilebilirlik izni gerekir. Bu izin olmadan hiçbir şey çalışmaz.
+1. Aşağıdaki "İzin ekranını aç" düğmesine bas.
+2. Listede Otomatik Tıklayıcı'yı bul. Bazı telefonlarda "İndirilen uygulamalar" ya da "Yüklü uygulamalar" bölümünün içindedir.
+3. Üstüne bas, anahtarı aç, çıkan soruya izin ver.
+4. Uygulamaya geri dön. Üstte "İzin açık, hazır" yazmalı.
+$IZIN
+Uygulama ekrandaki yazıları okumaz ve internete bağlanmaz. Kayıtların yalnızca bu telefonda durur.
+## "Kısıtlanmış ayar" derse
+Uygulama mağazadan inmediği için telefon izni ilk seferde engelleyebilir. Çözümü şöyle:
+1. Çıkan uyarıda Tamam'a bas.
+2. Aşağıdaki "Uygulama ayarlarını aç" düğmesine bas.
+3. Sağ üstteki üç noktaya bas.
+4. "Kısıtlanmış ayarlara izin ver"i seç. Şifre ya da parmak izi isteyebilir.
+5. Geri dön, izni yeniden açmayı dene.
+$AYAR
+Üç nokta görünmüyorsa önce izni bir kere açmayı dene, uyarı çıktıktan sonra bu sayfaya yeniden gir. Bazı telefonlarda bu seçenek sayfanın en altındadır.
+# 🔋 Pil ayarı
+Bazı telefonlar pil tasarrufu için uygulamayı kapatır, izin de onunla gider. Bunu önlemek için:
+1. Aşağıdaki düğmeyle uygulama ayarlarını aç.
+2. "Pil" ya da "Pil tasarrufu" bölümüne gir.
+3. "Kısıtlama yok" ya da "Kısıtlanmamış"ı seç.
+$AYAR
+Büyük düğmede bir gün yeniden "İZİN VER" yazarsa izin kapanmış demektir. Üstüne bas, listeden tekrar aç.
+! Kurarken Play Protect taramasını kapattıysan şimdi geri aç. Play Store'da profil resmine bas, Play Protect'e gir, çark işaretinden aç.
+# 👆 Modlar
+Mod, dokunmanın nasıl yapılacağını belirler. Ana ekrandaki "Mod seç"ten seçersin.
+## Tek nokta
+Tek bir yere art arda dokunur.
+## Çok nokta
+Noktalara sırayla dokunur: önce 1, sonra 2, sonra 3.
+## Kaydırma
+Parmağını 1'e koyar, kaldırmadan 2'ye, 3'e, sona kadar çizer.
+## Aynı anda
+Bütün noktalara birden dokunur. 10'dan fazla nokta varsa önce ilk 10'una, sonra kalanlara dokunur. Bazı oyunlar bunu algılamaz, o zaman Çok nokta'yı kullan.
+## Uzun basma
+Her noktaya sırayla bir saniyeye yakın basılı tutar.
+## Kaydır + dokun
+Önce numaraların üstünden kaydırır, parmağını kaldırır, sonra sarı noktalara sırayla dokunur.
+# 🎯 Noktaları diz
+## Panel
+Panel oyunun üstünde duran küçük çubuktur. Yaprağından tutup istediğin yere sürükle.
+@0 Oynat. Dokunmayı başlatır.
+@2 Yeni nokta ekler. En fazla 20 numara olur.
+@3 Son numarayı siler.
+@y2 Sarı nokta ekler. Yalnızca Kaydır + dokun modunda çıkar, en fazla 10 olur.
+@y3 Son sarı noktayı siler.
+@4 Dizdiğin noktaları kaydeder.
+@5 Noktaları neredeyse görünmez yapar. Bir daha basınca geri gelir.
+@6 Ayarları açar.
+@7 Paneli ve noktaları kapatır. Kaydetmediysen dizilişin gider.
+## Dizme
+1. Oyunda dokunulacak ekranı aç.
+2. Artıya basarak ihtiyacın kadar nokta ekle.
+3. Her noktayı parmağınla tutup yerine sürükle. Dokunma, yuvarlağın tam ortasına yapılır.
+4. Kaydırma modunda noktalar arasında renkli bir yol görürsün. Parmak bu yolu izler.
+## İpuçları
+Bir tarlayı taramak için noktaları zikzak diz: soldan sağa, bir alt sıra, sağdan sola.
+Paneli noktaların üstünde bırakma, dokunma panele gelebilir.
+Telefonu nasıl tutarak dizdiysen öyle kullan. Yan çevirince noktaların yeri değişir.
+Dokunma çalışırken nokta eklenmez ve sürüklenmez. Önce durdur.
+# ⏱️ Süreler
+Ayarları ana ekrandan ya da paneldeki çarktan açabilirsin, ikisi aynıdır.
+## Bekleme
+İki dokunuşun arası. 0,1 saniyeden 5 saniyeye kadar. Oyun bazı dokunuşları kaçırıyorsa artır.
+## Tur arası
+Bir tur bitince yeniden başlamadan önceki bekleme. Saniye saniye ayarlanır, en fazla 600 saniye. −10, −1, +1, +10 düğmelerini basılı tutarsan hızlı ilerler. "Yok" ise turlar arasında yalnızca Bekleme kadar durur.
+Örnek: çaylar 30 saniyede yeniden çıkıyorsa 30 yap.
+## Kaydırma süresi
+Parmağın bir noktadan ötekine gidiş süresi. Küçük sayı hızlı, büyük sayı yavaş çizer. Oyun hızlı kaydırmayı saymıyorsa artır.
+## Ne kadar sonra dursun
+Başlattıktan bu kadar süre sonra kendiliğinden durur. Dakika ve saniye olarak ayarlanır, en fazla 10 saat. "Sınırsız" ise sen durdurana kadar çalışır.
+## Kaç turda dursun
+Bu kadar tur atınca durur: 50, 100, 250, 500 ya da 1000.
+İkisini birden ayarlarsan hangisi önce dolarsa o durdurur.
+Kendiliğinden durunca telefona bildirim gelir, kaç tur atıldığını yazar. Bunun için bildirim izni vermen gerekir.
+## Titreşim
+Her dokunuşta hafifçe titrer. İstemiyorsan "Kapalı" yap, pil de daha az biter.
+# 💾 Kayıtlar
+## Kaydetme
+Noktaları her seferinde yeniden dizmemek için kaydet.
+@4 Panelde kaydet simgesine bas. "Kaydedilsin mi?" kutusu açılır.
+Bir ad yaz, mesela "Çay tarlası", sonra Kaydet'e bas. Ad yazmazsan "Kayıt 1" gibi bir ad verilir.
+Kayda noktaların yeri, mod, sarı noktalar ve süreler girer: Bekleme, Tur arası, Kaydırma süresi, Ne kadar sonra dursun.
+## Kaydı düzeltmek
+Kaydı aç, noktaları düzelt, yeniden kaydet. Bu yeni bir kayıt olur, eskisini istersen sil.
+! Uygulamayı telefondan silersen kayıtların da gider. Yeni sürümü eskisini silmeden üstüne kur.
+## Kaydı açma
+Kayıtların ana ekranda, "Kayıtlarım" bölümünde durur. En son kaydettiğin en üsttedir.
+@0 Kaydı açar. Noktalar ve süreler gelir. Ekrandaki eski noktalar silinir.
+@8 Telefonun ana ekranına kısayol ekler. Kısayola dokununca noktalar hazır gelir, oyunu açıp oynat simgesine sen basarsın.
+@7 Kaydı siler. Silmeden önce sorar.
+Kaydın adını değiştirmek için adının üstüne bas.
+Kısayol eklendiği andaki kaydı tutar. Kaydı değiştirirsen kısayolu silip yeniden ekle.
+Kısayol hiç çıkmazsa uygulama ayarlarında "Ana ekran kısayolları" iznini aç.
+$AYAR
+# 🔁 Sırayla oynat
+Birkaç kaydı arka arkaya çalıştırabilirsin. Mesela 3 tur birinci tarla, sonra 3 tur ikinci tarla. En az iki kaydın olmalı.
+1. Kayıtlarım'da her kaydın altındaki artıya bas. Kaç kere basarsan o kadar tur çalışır, en fazla 50.
+2. "Beklemeleri ayarla"ya bas. Her turdan sonra ne kadar bekleneceğini tek tek ayarla, Kaydet'e bas. Mesela 1. turdan sonra 10 dakika, 2. turdan sonra 5 dakika.
+3. Yukarıdaki "Sırayla oynat"a bas.
+4. Oyuna geç, paneldeki oynat simgesine bas.
+En eski kayıttan başlar, sonuncu bitince başa döner. "Sırada değil" yazan kayıtlar atlanır. Sıraya en fazla 10 kayıt girer.
+Burada Tur arası yerine senin ayarladığın beklemeler geçerlidir.
+# 🛑 Durdurma ve ipuçları
+## Başlatma ve durdurma
+@0 Oynat simgesine bas. Yarım saniye sonra başlar.
+Çalışırken panel küçülür: üstte tur sayısı, altında kırmızı durdur simgesi kalır. Beklemedeyken sayının yerinde geri sayım görürsün, "25s" 25 saniye kaldı demektir.
+@d1 Durdurmak için kırmızı kareye bas.
+Ses kısma tuşu da durdurur. Panele yetişemezsen en hızlısı budur.
+Çalışırken ekran kendiliğinden kapanmaz. Ekranı sen kapatırsan dokunma durur.
+## Tur ne demek
+Bütün noktaların bir kere tamamlanması bir turdur. 16 noktalı bir kaydırma baştan sona bir tur sayılır. Tek nokta modunda her dokunuş bir turdur.
+## Tema
+Ana ekrandaki renkli yuvarlaklardan birine bas: Çay, Gün batımı, Deniz, Lavanta, Gece. Panelin ve noktaların rengi de değişir.
+## Koyu görünüm
+Ayarlardaki "Koyu görünüm" satırında artıya bas, "Evet" olsun. Arka plan ve kartlar koyulaşır, gece gözünü yormaz. Eksiye basınca eskisine döner.
+Her yer koyu olsun istersen Gece temasını da seç.
+## Sorun: hiç dokunmuyor
+Büyük düğmeye bak. "İZİN VER" yazıyorsa izin kapanmış, yeniden aç. İzin açık görünüyorsa kapatıp bir daha aç.
+## Sorun: sayı artıyor ama oyun algılamıyor
+Bekleme'yi ya da Kaydırma süresi'ni artır. "Aynı anda" modundaysan başka mod dene.
+## Sorun: yanlış yere dokunuyor
+Telefon dizdiğin gibi mi duruyor, yan mı dönmüş, bak. Oyundaki ekran kaymış olabilir, noktaları yeniden sürükle.
+## Sorun: kendi kendine durdu
+"Ne kadar sonra dursun" ya da "Kaç turda dursun" ayarına bak. Ekranı kapatmış da olabilirsin.
+## Sorun: pil çabuk bitiyor
+Çalışırken ekran açık kalır. Uzun kullanacaksan şarja tak, ekran parlaklığını kıs.
+## Şimdi ilk denemeni yap
+1. "Tek nokta" modunu seç.
+2. Büyük düğmeye bas, panel açılsın.
+3. Noktayı boş bir yere sürükle.
+4. Oynat simgesine bas, birkaç dokunuş izle.
+5. Ses kısma tuşuyla durdur.
+Çalıştığını gördüysen oyuna geçip kendi dizilişini yapabilirsin.
+Aklına takılan olursa bu rehber ana ekranın en altında seni bekliyor. Kolay gelsin!
+=== BURADAN ASAGISINI DEGISTIRME ===
+043b3eafc6bcc70d403ead2b7c600188e1c32b8a24caa4364b16790db5727e32
+{Wp48S^xk9=GL@E0stWa8~^|S5YJf5;3dTh6I}o?m`ds-8S59CZ5uTV>5Q?}?*iO45|+=o{wkmni5{Azk96NqaW99N5L#$T=;Yu1^Y4DuEssVP<vx3|a^?oAEQ!Fc7u7#p83|-YP3V>o#?#qD;9=8UZB1@SRS7y^?P{s3^&c0q>Utu^4j~(p2Lhi^dG+LhWnxA5IRQ|x
+fOkOZ#I;GNVx|Y&-jobWcAdwfyj|oJwp#3odkupR47CU^Yy|mMz@E6wv;f}t(kIffufLylVC@OV-U&$S_s|!9FDIPH^77$Kb?K8@;5eKy%{zQiV_)SXtjrS8uSFijQka1T)AokaeprymZ>H190n8C{*4S8alq%MV{jovKtA$?FOdh26Rd3J(#{<UNcYKr_a($JXrfB*F
+*M!D^tkIc2g`Apq*6M&03R>|Kp|Ku3X}VFLJtjV>y<Vi(n0=59I)hD@doB7S8s^~kc%1*t_0m;Hpb?!ISYST?xPvM`vt-VgTPVY0CyA5iTX3OO{bV#LASu?U)TwK+=6WB)%M;xHl+o!_cs1y5_46M~2H|Y8%F%k&djb_OXP?5q4#Bg)ymegad1Ci=IN?=o`Re_=jm<3p
+FDudjuX<o|viMUm@r6CSLq60}?yqYZLIezL_M55i0|Pt(uqI`^6yW3k$f8CtJll=@w>wqv-qy=Q;{6vSW<7+uatsg+&Ux+py?9k8?ltz;MGXYHrDD89`$b!H#MfUCAD&u?K%Bjyjos-aD~QzN>MC5`GjOL5ht21xY*=<qA)9uOZ>bp8_w0ikd4z+pX?H-1)xO|P?H4|&
+K8+QsxVlgdRc;s7vosF(29JtnyOiO4=4vqP%GrkiHV&mA<)3*zQ6q9|-<C2Mz7n*|EJ2ove26$bh+5O|71)Di+QeP3Km}3hrJXOLV^X5nyC4%^w4}fmk!ZgQv=4`<5DV->^n0X~DC1xly}E6anYqYY@!aFdA$Sj2tNlHU+u>K=Yr;yw2Vtg+J=hc}m?%NrjbvoO_{)A;
+tX~VYh|Q0nChGCi2=`~G<zDXc&2^>puPk_Qru7<dw7{LRfMqW-ESo%hW2?oEa34=@E>oKu@3Pq&qQXFk8$o+|CFBa3?}e<@+iu>mo=7$>14X&CEwRKkK|F6y&zYoH+;*`57A0|GgpV3uin0?RKYd&6kmN~<1<m7NMxas<`237Eo$+waCJDJ_XG;D_OXpp2y)j~o93Tga
+^?-#=><(R~Z>-CT_7$;}(BLu_9IjBX!)tbK>af)AVlkxa9NIK%cilo*EuO8gjI5Bw{6t@!szU4#y=NR|pp_DvEzr3WM$5yTkMtc&m?Eq+Pb1;f;EArFZ)IE3><G$H$v$)$W7WU4a<-Kkil*BZrzwZg*IsZ(SjD*^E6)Q3M0BfG3vfN|3IjAhySof;WpYR)o;Ya1Ks35w
+A182`*8k)#8_{%zNv-+>;PUR1!o(@p!C((>aR!~r5*w$>p;6MF1j-;pWNaJW<WOF1FmWNMTk(|6`2#gN^|fo8)0l(v?$kr-I8Lt92Zc57*AnILZY?^K=q_AIViLpIAZQEK;UI7B%$d{~QA}{pDxo-!IAx@;!;xJ`u%c5ujwH4%Rucg1G!wd~_ZL(tk6sNGS!b)W{tcV`
+e;<tEBQnFR#RMxu8ZhKIyoa%U*SVHb-fw&WkaBWT*(}Rn89*5no7Pb(#mXJiV6{ub2q*u-fI^PP`^d9cYo-fJDyfUJT30Rk8n!B;QV*~A+t0F&oxOUGAopkj5?7i&edtOVA1;nd_A6gVO-4HTz%$G6nswnZFb8e@o*q7H{Zak>R0h3=6+pj-lW5^lj4+BByg=N8fKHt*
+m{>^C{#=^aa%GXHJB|Hc#*4^UvL7PYgX}Nxs6qS&q*x~zgYyyZfhCi?J+SG$y7YkJ*?=5qR6fevh2H`SF<3F;pEipJG$(ITf&_7X3uqVkIan;-`v9!vXh6*A*z11!F9?|%c~?R0x<~#3Ugbu&^*&v{LoHINI9D%^)GopOe{d<?L_Kbxm<C%|&Hzmj=Yggi>!tC*+bAox
+pz+TmoJuP=Kv+?CO<}mJ`h1FVypO#|f5Kuy(G<fWzcpPg9i+4fCKQg4^@w2L)RZ|U$~{A=4Tb|C5$2&%iKElf8Y(2GExw22X1&w8c})^JwX0In<~S!e&C`l=<{y<Yu4q$w8nOMtu~=5p_#e1a>aC-V4be*&0<tfg&CU9qZrYeU+q0tt@B}ar8wG`~H~K!un<^OWDKyW<
+3_<{_NF0O2fQ3;WvPnKCRW|uTm1OaS>7|wVWZy<O*c`jC&4Y&bQY}jzO}_Wzmb4x?IQYj&FNPD4H5SQ1=~Vw)JZtR?DLz*kV~YA;r)77&p!JArbYDq_fIJ5ai<&HkD6Pex`L%WpmHLp}NRRK_67ZqOO%!;AgItGcXdQ~Z));s5EX^A{q_bOZ`9LoL8JueK$l{zAQhV2r
+R^S^t>lJ}ct9`oG;s;gQo!vFsD_$jA>&;oGNUyy)^$%e!;9vFu*BN*|J!zjM^SKDxB~homF3{hy0=tt3oRr^>IY6mm4kPu^ouAc$!yhkP7<&5&;oWzqe|-Cw+<yqYhMksmW=i0dw3ACgEF91AO?atu1Biilw1D+}4wi!7vHMFqa8xXrN1(LWCy@&bx<_Q$cBXem7to#G
+abVi&XzhzKPsi`z?SX5~xpSVlrKr3FcKr1Vs+6!$qu{iaCx1kF52kz;-ZSz#&ugv&QdJMO*~8N;Rc~BTNd%%oW~Ke4A78fTfR&*xgR$Mjndk7PcXnJblFVA^-2NZuriE{ZI_Q5uO9sJ&GN+7})Pf`3wx?Cm#;&rQ!!mT(+da9M^tVW+sJvky{S5Y>YIK6xiG?SaXy%Th
+PV>?Pl={LPkC3KLBw;ic-RDc~O$ndl(sKI4X@=5@U`WT)T`)F+;1b{vWk-B;*aSR|VAk2@Rwt0Nq*1KQE1J2{#9FK=8l}1(a2%jj&0u;WSzFu>E$aP{LS6%7l+_`4FLB^~5$#e25ZOgbP?uJPd_*yw<g}3G!?sQBR|bu5n~;MB))j{f&EbqDntN)MhIIU}s!R+k&A5R#
+b8T(Tke8SOG_9C?uUR<^dA;*tUP<}RK-D+kj(pz9s2DGvPP2qecoM}o@;o2(z${QlHMel7r~TwQ-W}||hE!eD)i?KgYhK21&USLP!rWdNJg`NKPWQAYNIq~PA}cC|E(}=c#v2c)N47SqByTMjd8liaI`us2-k%c}Ef!Dl&SNg}?{eqN*}EqG6OBb`hTA7%ats~$psUen
+(1D<vBBOH28thfFP0UHs>6I`JcF0H8MlEUJm5xf<$(;>JQJ<i4T_3`YOsfp<+_(S$FFjlqlOuKg00FNQ#!CPIUzL`TvBYQl0ssI200dcD
